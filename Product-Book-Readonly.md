@@ -1,10 +1,43 @@
 # Readonly — Research Guardrail
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28). Rows are atomic; IDs are stable (`PB-READONLY-<nn>` — never renumber or reuse).
+> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
 
-Readonly is a session posture for research and review: it keeps ordinary reading and delegation available while restricting editing and filesystem mutation. Its shell protection depends on the host platform and is a coding guardrail, not a hardened security boundary.
+Readonly gives a Pi coding-agent session a research posture: the agent can continue to inspect material and delegate work, but ordinary editing and filesystem mutation are restricted. This is useful when the task is to understand or review rather than change a project. The posture applies to both the main agent and children it starts, with different safeguards for direct editing tools and shell commands. It is a coding guardrail, not a hardened security boundary.
 
-## 1. Activating and retaining the posture
+## 1. Entering readonly and returning to it
+
+In an interactive session, the operator can type `/readonly` to toggle the posture. `Ctrl+Shift+R` also toggles it, but only while the agent is idle. A toggle records the new setting in the session and notifies the operator. Without an attached user interface, `/readonly` does nothing. The startup flag `--readonly` is another way to begin in this posture; it is a boolean flag and is off by default.
+
+The setting survives more than one turn. When a session resumes, or when the operator navigates the session tree with `/tree`, the active branch's latest saved readonly setting is restored. If that branch has no saved setting, `--readonly` can supply the initial on state. A saved off state takes precedence over `--readonly` on resumption: the flag does not silently overwrite the branch's recorded choice.
+
+A prompt or skill can also declare `readonly: true` or `readonly: false` in its frontmatter—the metadata at the beginning of that prompt or skill. In an interactive invocation, the former enables readonly and the latter disables it. This change takes effect when the agent is about to start, not as soon as the slash-command input appears. The value must be a boolean; an invalid value is ignored with a warning. A prompt or skill carrying this setting is not executed if invoked while the agent is streaming; the interface warns that it requires an idle agent. Headless or RPC input does not apply this interactive slash-command frontmatter behavior.
+
+## 2. What the agent can call
+
+Readonly does not remove the main agent's `write` and `edit` tools from its advertised tool list. Instead, a call to either is blocked at use time with an explicit reason. Shell access through `bash` remains available for non-mutating commands, so research is not reduced to a blank toolset. The shell guard also permits filesystem writes inside the operating system's temporary directory. This is an exception for that location, not permission to edit the project.
+
+Before launching a bash command, a classifier checks it for recognized write redirects and filesystem mutations aimed outside that temporary directory. It blocks known package-manager mutation commands even when they target a temporary path. An unsafe classified command is rejected before launch, including on systems with an operating-system sandbox. A blocked bash call reports both its reason and the original command; when readonly is on, a bash command that is not a string is rejected as invalid input. These checks distinguish the direct-tool prohibition from the narrower shell policy: a read command can proceed, but recognizable attempts to change files outside the allowed temporary area cannot.
+
+## 3. The platform matters for shell commands
+
+Where a functional sandbox is available, the shell guard has an additional filesystem layer. On macOS, `sandbox-exec` denies file writes outside allowed operating-system temporary paths and `/dev/null`. On Linux, functional `bwrap` presents a read-only root with writable temporary storage. The classifier still runs first in both cases; the sandbox does not replace command classification.
+
+Linux without functional `bwrap` falls back to classification alone. Windows has no syscall-level readonly sandbox here, so it too relies on the classifier. That distinction matters when interpreting the word “readonly”: the classifier recognizes many common mutations but does not inspect everything a process might do. For example, interpreter one-liners such as `node -e` or `python -c` can write programmatically without their embedded operations being parsed by the classifier, and a piped `xargs` command can receive mutation arguments from standard input after classification. Unknown commands are allowed by the classifier. If an operating-system sandbox rejects a filesystem write, the resulting command can produce a readonly-specific notice mentioning `/readonly` or the OS temporary directory. Readonly is therefore a guardrail for coding-agent activity, not a promise of confinement against adversarial commands.
+
+## 4. Delegation and the handoff boundary
+
+A spawned child—a separate agent asked to take on part of the work—inherits the parent's readonly posture at spawn time. Unlike the parent, a readonly child does not receive `write` or `edit` in its tool list. Its bash commands pass through the same readonly command guard as the parent's. A child cannot call `handoff`, whether or not readonly is on.
+
+Handoff is the mechanism for continuing work in a new context. Readonly normally blocks an agent-initiated `handoff`, but the operator can explicitly type `/handoff <direction>` to reserve a temporary exception. That exception allows the handoff without removing the write/edit guard. There is a narrower path through the notebook, which holds the active topic for the session: changing an existing topic with `/notebook <topic>` can authorize a readonly handoff only when estimated context usage reaches the 30,000-token eligibility threshold. A too-small or unknown estimate is not eligible; before the threshold, the human topic change is advisory rather than immediate handoff authorization. A topic boundary initiated by the agent cannot grant this exception. After a successful handoff, if readonly remains enabled, the next context is told about it again.
+
+## 5. Seeing the posture in the interface
+
+While readonly is on, the status bar displays `🔒 readonly`; it disappears when the posture is turned off. The agent also receives a one-shot hidden context nudge when readonly changes, rather than a repeated warning on every turn. At 70% or more context usage, the readonly interface warning points same-topic work toward spawning a child and different-topic work toward an eligible handoff trigger. `/notebook` remains exempt from workflow frontmatter interception, leaving the operator able to inspect or change the active topic while readonly. These cues make the posture visible, but they do not change its limits: the tools and shell safeguards described above define what it actually guards.
+
+## Appendix — baseline behaviour rows
+
+<details>
+<summary><b>PB-READONLY-01 … 45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -22,11 +55,6 @@ Readonly is a session posture for research and review: it keeps ordinary reading
 | PB-READONLY-12 | A toggle records its new posture in the session. | `index.ts:491-505` |
 | PB-READONLY-13 | Resuming a session or navigating `/tree` restores the latest saved readonly posture on the active branch. | `readonly-rehydration.ts:13-26`, `index.ts:950-952`, `index.ts:961-973` |
 | PB-READONLY-14 | A saved off posture overrides `--readonly` when that branch is resumed. | `readonly-rehydration.ts:19-33` |
-
-## 2. Parent tool boundary and shell policy
-
-| ID | Behaviour | Evidence |
-| --- | --- | --- |
 | PB-READONLY-15 | While readonly is on, calling `write` is blocked with an explicit reason instead of silently succeeding. | `index.ts:582-589`, `notifications.ts:54-55` |
 | PB-READONLY-16 | While readonly is on, calling `edit` is blocked with an explicit reason instead of silently succeeding. | `index.ts:582-589`, `notifications.ts:54-55` |
 | PB-READONLY-17 | Parent `write` and `edit` remain advertised but are blocked at call time. | `index.ts:571-588` |
@@ -42,11 +70,6 @@ Readonly is a session posture for research and review: it keeps ordinary reading
 | PB-READONLY-27 | Linux without functional `bwrap` falls back to command classification alone. | `os-sandbox.ts:38-48`, `readonly-bash.ts:1100-1114` |
 | PB-READONLY-28 | Windows has no syscall-level readonly sandbox here; bash relies on the command classifier alone. | `os-sandbox.ts:38-48`, `readonly-bash.ts:1100-1114` |
 | PB-READONLY-29 | The classifier checks commands even when an OS sandbox is available; a classified unsafe command is rejected before launch. | `readonly-bash.ts:1100-1107` |
-
-## 3. Delegation, topic changes, and handoff
-
-| ID | Behaviour | Evidence |
-| --- | --- | --- |
 | PB-READONLY-30 | A spawned child inherits the parent's readonly posture at spawn time. | `spawn/index.ts:437-458`, `spawn/index.ts:466-483` |
 | PB-READONLY-31 | A readonly child does not receive `write` or `edit` in its tool list. | `spawn/index.ts:244-252`, `spawn/index.ts:482-484` |
 | PB-READONLY-32 | A readonly child's bash runs through the same readonly command guard as the parent's. | `spawn/index.ts:255-277`, `index.ts:598-606` |
@@ -58,21 +81,10 @@ Readonly is a session posture for research and review: it keeps ordinary reading
 | PB-READONLY-38 | A human topic change before that threshold is advisory until eligible, rather than immediately authorizing handoff. | `index.ts:850-867`, `notifications.ts:93-99` |
 | PB-READONLY-39 | An agent-originated topic boundary cannot grant a readonly handoff exception. | `readonly-boundary.ts:19-32`, `index.ts:850-853` |
 | PB-READONLY-40 | After successful handoff, a still-enabled readonly posture is reannounced to the next context. | `handoff/tool.ts:154-165`, `index.ts:820-840` |
-
-## 4. Visibility and command exceptions
-
-| ID | Behaviour | Evidence |
-| --- | --- | --- |
 | PB-READONLY-41 | The status bar shows `🔒 readonly` while readonly is enabled and removes it when disabled. | `tui.ts:64-68` |
 | PB-READONLY-42 | Toggling readonly notifies the operator of the new posture. | `index.ts:503-512`, `notifications.ts:66-75` |
 | PB-READONLY-43 | The agent receives a one-shot hidden context nudge when readonly changes, rather than a repeated readonly warning every turn. | `index.ts:820-843`, `index.ts:844-867` |
 | PB-READONLY-44 | At 70%+ context, the TUI warning in readonly mode directs same-topic work to spawn and different-topic work to an eligible handoff trigger. | `tui.ts:72-85` |
 | PB-READONLY-45 | `/notebook` is exempt from workflow frontmatter interception, so the operator can inspect or change the active topic while readonly. | `index.ts:130-134`, `index.ts:624-625`, `index.ts:649-675` |
 
-## Limits, edge cases, and failure modes
-
-Readonly is a **coding-agent guardrail, not a hardened security boundary** (`index.ts:573-575`, `spawn/index.ts:475-476`). Its strongest filesystem protection is on macOS/Linux when a functional sandbox binary is available; Windows and unsandboxed Linux depend on best-effort shell classification (`os-sandbox.ts:38-48`, `readonly-bash.ts:1092-1114`). Interpreter one-liners such as `node -e` and `python -c` can execute programmatic writes that the classifier does not parse (`readonly-bash.ts:28-36`, `readonly-bash.ts:198-208`); piped `xargs` can obtain mutation arguments from stdin after classification (`readonly-bash.ts:37-40`, `readonly-bash.ts:239-256`). Unknown commands are allowed by the classifier (`readonly-bash.ts:16-20`, `readonly-bash.ts:259-267`). When an OS sandbox rejects a filesystem write, the command can emit a readonly-specific notice recommending `/readonly` or the OS temp dir (`os-sandbox.ts:164-180`, `notifications.ts:14-15`).
-
-## Known gaps / open questions (not baseline rows)
-
-None confirmed beyond the documented, intentional guardrail limitations above.
+</details>

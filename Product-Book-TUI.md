@@ -1,10 +1,57 @@
 # TUI & Observability
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28). Rows are atomic; IDs are stable (`PB-TUI-<nn>` — never renumber or reuse).
+> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
 
-This chapter records what an operator can see and operate in Pi's terminal UI: live status and pressure cues, interactive commands, spawned-agent rendering, inline tool output, and UI-facing failure handling.
+Pi is a terminal coding agent; pi-schematic is an extension that adds session tooling to it. Most of that tooling is felt through Pi's terminal interface (its **TUI**): a status bar reporting the state of the session, slash commands that open small overlays, and a live view of any child agent the parent delegates to. This chapter covers the status bar and its pressure cues, the commands and overlays, live rendering of a spawned child, inline tool output, and how the interface stays safe and responsive under load. The behaviour rows behind the prose are collected verbatim in the appendix.
 
-## 1. Status bar and context pressure
+## 1. The status bar: context, memory, topic, and posture
+
+The status bar is the operator's instrument panel. Its most prominent reading is context usage — how much of the model's working window the session occupies. When Pi reports a valid percentage the bar shows it rounded as `ctx N%`; when that figure is unavailable or malformed it shows `ctx --%` rather than a misleading number.
+
+Context pressure is communicated by colour as well as number. Below 30% the reading is green and dim; from 30% through 49% it is yellow/accent; from 50% through 69% it is orange/warning; and at 70% or more it is red/error. The colour makes the transition visible early, while a raw token counter can still look comfortable.
+
+Three smaller indicators round out the bar. The notebook appears as `📒 N` when nonempty and stays discoverable as a dim `📒 0` when empty. The active topic appears as `🧭 <topic>`, or a dim `🧭 -` when none is set. Readonly adds a warning-coloured `🔒 readonly` indicator that disappears when readonly is off.
+
+## 2. Pressure cues above the editor
+
+At serious pressure the interface also intervenes above the editor. At a valid context usage of 70% or more a warning widget appears there. Its guidance is topic-aware: with an active topic it tells the agent to `spawn` for more same-topic work and to hand off for different-topic work; without one it says to hand off soon unless a topic can be assigned cleanly. The widget is advisory, and it is removed once usage falls below 70% or cannot be normalised.
+
+## 3. Commands and interactive overlays
+
+The operator drives the product with slash commands. `/notebook <topic>` sets a human-owned active topic, reports it by notification, and refreshes the indicators. Bare `/notebook` opens a selector headed with the current page count; it lists pages alphabetically and shows at most ten rows at once. An empty selector explains that pages are created with `notebook_write` and offers Escape to close; a nonempty one advertises up/down navigation, Enter to select, and Escape to close. Selecting a page shows its body truncated to 500 characters plus `...` for display only — the cap applies to the overlay, not to the stored page or a later read — and any key then closes the overlay.
+
+`/handoff` requests a deliberate context boundary; with no direction it reports `Usage: /handoff <direction>`. A requested handoff shows `🤝 Handoff requested — waiting for eligible context` or `🤝 Handoff required — ready to compact` according to eligibility, and a queued or running compaction is shown as `🤝 Handoff in progress`. `/readonly` toggles the research posture, but only in an attached UI, notifying whether it is enabled or disabled; `Ctrl+Shift+R` does the same only while Pi is idle. Without an attached UI, bare `/notebook` and the readonly toggle are deliberate no-ops.
+
+## 4. The Model Groups manager
+
+Model Groups map semantic roles to replaceable provider/model pools. `/model-groups` opens its manager only in TUI mode; RPC mode is rejected with `/model-groups requires TUI mode`. The list shows boot-validation counts and marks any group with visible degraded, unavailable, override, or capability warnings. The operator can add a group, and is asked to confirm before a selected group is deleted. Adding a model walks through provider, then a searchable model list, then thinking level; the picker offers only authenticated models.
+
+## 5. Watching a spawned child work
+
+`spawn` delegates a focused task to a child agent in a separate context and returns only its condensed result, so the parent's transcript stays clean. The child is still visible while it works: the parent renders it live, collapsed by default, showing up to three lines of the child's prompt and noting when more are available by expanding. It identifies the model in use — the selected model, or the routed group and model — and its thinking level. A running child summarises its latest action in real time as thinking, assistant text, or tool activity, previews at most five lines of its last assistant output, and reports how many lines remain. Token and cost statistics appear when available.
+
+Expanding renders the child's full message-component history, indented by four spaces. Once a child's first result renders, the parent owns its live view; disposing the parent session aborts and cleans up a still-running child. The view re-renders when terminal width, expanded state, or image-display setting changes, and otherwise reuses its cache.
+
+Responsiveness is deliberate. Bursty streaming updates are batched and drawn at roughly 30 FPS, so high-frequency output does not stall the parent TUI; only the newest streaming state is kept until the next frame, and a failed render is retried later. Malformed child events, missing tool definitions, and failed child-event subscriptions degrade the display rather than crashing the parent.
+
+## 6. Inline tool output and diagnostics
+
+Tool calls report themselves in the conversation. A `notebook_write` call shows the page name and its first-line preview, and once complete renders `✓ Saved "<name>"` with that preview; expanding it also lists the current page names. A successful `notebook_read` renders `✓ "<name>"` and reveals the full body only when expanded, while a missing page renders `✗ "<name>" not found`. `notebook_index` renders `📒 N page(s)`, expands to the page list, and renders `📒 (empty)` for no pages.
+
+Diagnostics are not silent. Model Group configuration and boot-validation problems arrive as warning notifications, and a child result that exceeds 2,000 lines or 50 KB is capped with an advisory.
+
+## 7. Limits, edge cases, and known gaps
+
+Some behaviours are scoped to an attached UI or to a display layer. The high-usage widget disappears below 70% or when usage cannot be normalised. `/notebook` and the readonly toggle are no-ops without an attached UI, and `/model-groups` rejects RPC use. The 500-character cap applies to the overlay display, not the stored page or a read result. In spawn rendering only the newest streaming state is kept until the next frame and a failed render is retried later; cleanup failures are surfaced as a TUI error when a UI is available.
+
+One behaviour sits outside the baseline rows and is recorded as a known gap rather than a contract: `runtime-singletons.ts` calls `console.warn` when replacing singletons while a write lock has pending operations. Because extension-host `console.*`/stderr output can corrupt Pi's ANSI rendering, this path can visibly corrupt the UI. It is exceptional (test harness / late re-registration), so production exposure is low.
+
+## Appendix — baseline behaviour rows
+
+<details>
+<summary><b>PB-TUI-01 … PB-TUI-45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+
+### Status bar and context pressure
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -20,7 +67,7 @@ This chapter records what an operator can see and operate in Pi's terminal UI: l
 | PB-TUI-10 | With an active topic, the high-usage widget tells the agent to spawn for same-topic work and handoff for different-topic work. | `tui.ts:75-78` |
 | PB-TUI-11 | Without an active topic, the high-usage widget says to handoff soon unless a topic can be assigned cleanly. | `tui.ts:77-78` |
 
-## 2. Commands, shortcuts, and interactive overlays
+### Commands, shortcuts, and interactive overlays
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -38,7 +85,7 @@ This chapter records what an operator can see and operate in Pi's terminal UI: l
 | PB-TUI-23 | `/readonly` toggles readonly only in an attached UI and notifies the operator whether it is enabled or disabled. | `index.ts:491-510` |
 | PB-TUI-24 | `Ctrl+Shift+R` toggles readonly only while Pi is idle. | `index.ts:519-524` |
 
-## 3. Model Groups manager
+### Model Groups manager
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -47,7 +94,7 @@ This chapter records what an operator can see and operate in Pi's terminal UI: l
 | PB-TUI-27 | The manager lets the operator add a group and asks for confirmation before deleting a selected group. | `model-groups/tui.ts:675-677`, `model-groups/tui.ts:832-842` |
 | PB-TUI-28 | The manager's add-model flow selects provider, searchable model, then thinking level, and its picker only offers authenticated models. | `model-groups/tui.ts:257-281`, `model-groups/tui.ts:803-829`, `model-groups/tui.ts:862-878` |
 
-## 4. Spawn live rendering
+### Spawn live rendering
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -62,7 +109,7 @@ This chapter records what an operator can see and operate in Pi's terminal UI: l
 | PB-TUI-37 | Bursty streaming updates from a child are batched and rendered on a roughly 30 FPS cadence, keeping the parent TUI responsive during high-frequency output. | `spawn/renderer.ts:62`, `spawn/renderer.ts:348-441`, `spawn/renderer.ts:1251-1271` |
 | PB-TUI-38 | Malformed child events, missing tool definitions, and failed child-event subscriptions degrade the child display instead of crashing the parent TUI. | `spawn/renderer.ts:199-205`, `spawn/renderer.ts:660-669`, `spawn/renderer.ts:824-837`, `spawn/renderer.ts:1251-1271` |
 
-## 5. Inline tool output, notifications, and safe diagnostics
+### Inline tool output, notifications, and safe diagnostics
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -74,10 +121,4 @@ This chapter records what an operator can see and operate in Pi's terminal UI: l
 | PB-TUI-44 | Model Group configuration and boot-validation problems are delivered as warning notifications rather than silently ignored. | `index.ts:939-950` |
 | PB-TUI-45 | A child result is capped at 2,000 lines or 50 KB and reports an advisory when truncation occurs. | `spawn/index.ts:52-53`, `spawn/index.ts:108-132` |
 
-## Limits, edge cases, and failure modes
-
-The high-usage widget is removed below 70% or when usage cannot be normalized. `/notebook` and the readonly toggle are deliberately no-ops without an attached UI; `/model-groups` explicitly rejects RPC use. The 500-character notebook-body cap applies to the overlay display, not the stored page or `notebook_read` result. Spawn rendering preserves responsiveness by retaining only the newest high-frequency streaming state until its next frame; a render failure is retried on a later frame. `spawn` cleanup failures are surfaced as a TUI error when UI is available. `tui.ts:72-82`; `index.ts:491-492`; `model-groups/command.ts:9-16`; `spawn/index.ts:111-116`; `spawn/renderer.ts:399-440`.
-
-## Known gaps / open questions (not baseline rows)
-
-**TUI-1 — unsafe diagnostic path:** `runtime-singletons.ts` calls `console.warn` when replacing singletons while a write lock has pending operations. The repository's TUI safety rule says extension-host `console.*`/stderr output corrupts Pi's ANSI rendering, so this path can visibly corrupt the UI. It is an exceptional path (test harness / late re-registration), so production exposure is low. `runtime-singletons.ts:76-90`; `AGENTS.md:1-5`.
+</details>

@@ -1,10 +1,57 @@
 # Context Awareness — Advisory Pressure & the Primacy Zone
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28). Rows are atomic; IDs are stable (`PB-WATCHDOG-<nn>` — never renumber or reuse).
+> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
 
-This chapter records how pi-schematic teaches and reminds an agent to manage a growing context: early, topic-aware advisory pressure; a reinforcing TUI signal; and the compact live context-management guidance injected into each agent run.
+Pi is a coding-agent harness; `pi-schematic` is an extension that adds context-management primitives. A coding agent works inside a **context window** — the fixed budget of tokens the model can consider at once — and pi-schematic treats roughly the first 30% as the **primacy zone**, the region the model uses most reliably. Because agents can degrade well before the window is full, the system keeps telling the agent how much pressure it is under, so it can decide when to delegate, hand off, or continue.
 
-## 1. Pressure bands and visible context state
+## 1. Why the pressure is advisory
+
+Coding agents can degrade as the context grows, often far from the token limit; pi-schematic calls roughly the first 30% of the window the practical primacy zone (`PB-WATCHDOG-01`). The pressure bands and the high-usage warning exist to make that degradation visible early; they are awareness aids, not an automatic compaction mechanism, and the agent chooses whether to delegate work to a child agent (**spawn**) or carry the work into a fresh context (**handoff`) (`PB-WATCHDOG-02`).
+
+A handoff ends the current context and starts a fresh one with a written instruction; a spawn is a child agent that receives isolated work and returns a condensed result. The watchdog suggests both and performs neither.
+
+## 2. The 30% / 50% / 70% bands
+
+Usage is divided into three bands, with one reminder as the agent enters each. At 30–49% the reminder opens `Context at <rounded>% — choose your next step by topic fit.`; at 50–69%, `Context at <rounded>% — topic discipline matters now.`; at 70% or higher, `Context at <rounded>% — topic discipline is urgent.` (`PB-WATCHDOG-04` through `PB-WATCHDOG-06`). What changes across the bands is urgency: the documented intent is a primacy-zone reminder at 30–49%, advice to consider handoff soon at 50–69%, and a warning that automatic compaction may trigger soon at 70%+ (`PB-WATCHDOG-07` through `PB-WATCHDOG-09`).
+
+Ordinary reminders are throttled to one delivery on entry into each band, so the agent is not nagged every turn (`PB-WATCHDOG-10`). Returning below 30% clears the remembered band, allowing a later re-entry to remind again (`PB-WATCHDOG-11`); with no pending boundary hint or requested handoff, ordinary reminders are omitted when usage is unavailable or below 30% (`PB-WATCHDOG-03`). Each reminder is appended as a `custom` message of type `pi-schematic-watchdog` with `display: false`, reaching the model without appearing in the visible conversation (`PB-WATCHDOG-12`).
+
+## 3. The same pressure in the interface
+
+The status bar shows the same measurement as a rounded `ctx <percent>%`, tinted dim below 30%, accent for 30–49%, warning for 50–69%, and error at 70% or above; a missing, negative, non-finite, or otherwise malformed percentage renders as `ctx --%` (`PB-WATCHDOG-14`, `PB-WATCHDOG-15`). Finite non-negative percentages are accepted with no 100% cap, so overflow stays displayable (`PB-WATCHDOG-16`).
+
+At 70% or higher valid usage a warning widget appears above the editor, and its wording adapts: with a topic it says same topic → spawn, different topic → handoff; with no topic it says to hand off soon unless a topic can be assigned cleanly; in readonly it uses readonly-specific wording, where the different-topic path is the readonly handoff trigger (`PB-WATCHDOG-17` through `PB-WATCHDOG-20`). Each `agent_end` records the latest valid percentage, or `null` when usage is unavailable or malformed (`PB-WATCHDOG-13`).
+
+## 4. Advice that follows the active topic
+
+The reminder is not generic. The active notebook topic is the short label naming the session's current high-level frame; when set, the reminder names it as the current semantic frame (`PB-WATCHDOG-21`). If the work still fits, isolated noisy subtasks are directed to `spawn` (`PB-WATCHDOG-22`); if it no longer fits, the reminder prefers a deliberate handoff when eligible, otherwise continued work until handoff is available (`PB-WATCHDOG-23`). With no topic, it asks the agent to assign a short stable topic, and at urgent usage either assigns one in the next clean context or now, according to handoff eligibility (`PB-WATCHDOG-24`).
+
+A pending topic change overrides the default and names the old and new topics, calling the change a strong task-boundary signal (`PB-WATCHDOG-25`). It recommends handoff when eligible but stays advisory while context is not ready (`PB-WATCHDOG-26`), and explicitly permits continuing inline when the change was only a rename rather than a real pivot (`PB-WATCHDOG-27`). Boundary guidance is not suppressed below 30% and is not band-throttled (`PB-WATCHDOG-28`).
+
+## 5. Readonly posture
+
+Readonly is a guard mode in which the agent may research and plan but not edit. Changing readonly posture creates a one-shot hidden `pi-schematic-readonly-nudge` so the model receives its current constraints (`PB-WATCHDOG-29`). While readonly is active with neither a pending handoff nor a topic boundary, regular reminders are suppressed rather than repeated; visibility then comes from the toggle nudge and blocked tool calls (`PB-WATCHDOG-30`). A human-set topic boundary is the exception: when eligible it activates the same temporary handoff exception as an explicit `/handoff`, and the interface warns that the handoff must complete before normal work continues (`PB-WATCHDOG-31`). While ineligible it stays advisory and is retained, not promoted, until context becomes handoff-eligible (`PB-WATCHDOG-32`). Handoff eligibility is reached only at 30,000 measured or estimated tokens (`PB-WATCHDOG-33`).
+
+## 6. What is injected before a run starts
+
+Before each agent start, the context-management primer is appended to the system prompt (`PB-WATCHDOG-34`). It teaches "one context, one topic" and to hand off when an ask no longer matches the topic; a planning choice between delegating substantial same-topic work with `spawn` and preferring handoff when the work no longer fits; that child agents isolate noise and return condensed results, preserving the parent as orchestrator; and the notebook as a two-tier work-stream cache that discards recoverable code facts while keeping refreshed guidance, decisions, design, scope, and working memory (`PB-WATCHDOG-35` through `PB-WATCHDOG-38`). It directs the agent to scan the notebook index and read only relevant pages rather than pre-loading bodies, and makes the active topic the semantic frame: same-topic work biases to spawn, a different topic to handoff (`PB-WATCHDOG-39`, `PB-WATCHDOG-40`).
+
+Generated sections follow. `## Active Notebook Topic` identifies the topic and its source, treats a missing topic as a prompt to establish one, and marks human-set topics authoritative (`PB-WATCHDOG-41`). `## Active Notebook Pages` lists page names in sorted order with a preview capped at the first 80 characters of the first line, and directs the agent to fetch pages by `notebook_read` rather than pasting page bodies (`PB-WATCHDOG-44`, `PB-WATCHDOG-45`). When Model Groups exist, their names and effective modalities are listed while membership, thinking level, authentication, validation, and storage details are withheld, and an explicitly requested known group must be used exactly rather than substituted (`PB-WATCHDOG-42`, `PB-WATCHDOG-43`).
+
+## 7. Limits and edge cases
+
+The ordinary bands inject advice and nothing more — no automatic compaction, no tool call. The readonly human boundary is the one exception that creates a temporary handoff path once the 30,000-token threshold is met. Usage is rounded for copy and status rendering; invalid percentages produce no ordinary low-usage reminder and show `ctx --%`, while valid values above 100% are retained rather than capped. The live notebook listing intentionally shows a short first-line preview, not a full page body.
+
+## Known gaps / open questions (not baseline rows)
+
+- **Gap — 70% message mismatch:** the changelog says the 70%+ tier warns that automatic compaction may trigger soon (`CHANGELOG.md:149-150`), but the current generated default nudge says only that topic discipline is urgent (`watchdog.ts:63-72`).
+
+## Appendix — baseline behaviour rows
+
+<details>
+<summary><b>PB-WATCHDOG-01 … 45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+
+### 1. Pressure bands and visible context state
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -29,7 +76,7 @@ This chapter records how pi-schematic teaches and reminds an agent to manage a g
 | PB-WATCHDOG-19 | The high-usage widget tells an agent with no topic to hand off soon unless it can assign a topic cleanly. | `tui.ts:77-79` |
 | PB-WATCHDOG-20 | The high-usage widget switches to readonly-specific wording: same topic → spawn; different topic → the readonly handoff trigger. | `tui.ts:74-76` |
 
-## 2. Topic and readonly-aware advice
+### 2. Topic and readonly-aware advice
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -47,7 +94,7 @@ This chapter records how pi-schematic teaches and reminds an agent to manage a g
 | PB-WATCHDOG-32 | An ineligible human topic boundary in readonly mode remains advisory and is retained for later promotion; it is not promoted until context is handoff-eligible. | `index.ts:849-864`; `state.ts:27-32` |
 | PB-WATCHDOG-33 | A handoff is eligible only when measured or estimated context reaches 30,000 tokens. | `handoff/eligibility.ts:1-2`; `handoff/eligibility.ts:36-39` |
 
-## 3. The teaching surface injected before an agent starts
+### 3. The teaching surface injected before an agent starts
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -64,10 +111,4 @@ This chapter records how pi-schematic teaches and reminds an agent to manage a g
 | PB-WATCHDOG-44 | When notebook pages exist, the system prompt lists them in sorted order with each name and a preview capped at 80 characters of its first line. | `index.ts:786-797` |
 | PB-WATCHDOG-45 | The notebook listing directs the agent to fetch pages by `notebook_read` and never paste page bodies into prompts; full bodies are not inlined. | `index.ts:798-801` |
 
-## Limits, edge cases, and failure modes
-
-The ordinary pressure bands only inject advice; they do not themselves start compaction or call a tool. A readonly human topic boundary is a separate exception: once the 30,000-token handoff threshold is met, it creates a temporary handoff path. Context usage is rounded for copy and status rendering. Invalid percentages have no ordinary low-usage reminder and show `ctx --%`; valid values above 100% are retained rather than capped. The live notebook index intentionally exposes a short first-line preview, not a full page body.
-
-## Known gaps / open questions (not baseline rows)
-
-- **Gap — 70% message mismatch:** the changelog says the 70%+ tier warns that automatic compaction may trigger soon (`CHANGELOG.md:149-150`), but the current generated default nudge says only that topic discipline is urgent (`watchdog.ts:63-72`).
+</details>

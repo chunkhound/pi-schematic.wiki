@@ -1,10 +1,47 @@
 # Workflows — Repeat the Procedure, Not the Steering
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28). Rows are atomic; IDs are stable (`PB-WORKFLOW-<nn>` — never renumber or reuse).
+> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
 
-This chapter specifies reusable saved-prompt and skill procedures: how an operator invokes them, supplies an argument, and attaches model-selection and readonly policy. It records policy effects, timing, and visible failure behaviour—not the procedure text a team chooses to write.
+A workflow is a reusable procedure saved for Pi, the coding-agent environment in which pi-schematic runs. Instead of restating the same instructions and settings in a conversation, a team can keep them with a prompt or skill and invoke them by name. The procedure can accept one supplied argument, while its frontmatter—the metadata at the top of its file—can attach model-selection, thinking, and readonly policy to that invocation.
 
-## 1. Saved procedures and invocation
+## 1. A procedure that can be named and reused
+
+A project can save a prompt at `.pi/prompts/<name>.md` and run it with `/<name>`. A skill uses the distinct `/skill:<name>` form. These are saved procedures: their body contains the repeatable instruction, while a named Model Group can hold the replaceable choice of model. For example, a project might run `/review parser refactor`; the prompt can use `$@` wherever it needs the supplied `parser refactor` argument.
+
+The file can give the procedure a human-facing `description` and an `argument-hint`, which declares the expected shape of that argument. `$@` expands to the text supplied after the slash command, so the same procedure can be applied to different subjects.
+
+Prompt-frontmatter lookup has defined boundaries. pi-schematic checks the trusted project directory `cwd/.pi/prompts/` before `~/.pi/agent/prompts/`; an untrusted project does not contribute its directory. A resolved prompt command takes precedence over same-named files in either standard directory. Conversely, an ordinary built-in slash command does not inherit policy merely because a same-named prompt file exists.
+
+## 2. Frontmatter separates procedure from operating policy
+
+Frontmatter is the small metadata block that can accompany a saved prompt or skill. `readonly` accepts only `true` or `false`: `true` turns on the session's readonly posture for the resolved workflow, while `false` turns it off. Readonly is not a statement in the procedure's prose; once active, pi-schematic enforces the posture at the tool boundary.
+
+The same metadata can choose a model or a Model Group. `model` has the form `<provider>/<model-id>` and selects a configured, authenticated model. Only its first slash divides provider from model ID, so a model ID may itself contain slashes. `model-group` accepts a non-empty group name and, when there is no explicit model, routes the command through that named group. When both are present, the explicit `model` wins and the interactive interface warns that it overrode the group.
+
+A workflow can also set `thinking` to `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. That value overrides a Model Group's thinking level and is clamped to the selected model's capabilities. A workflow that specifies only `thinking` changes the current model's thinking level rather than switching models. Once frontmatter model or thinking changes succeed, they remain in effect for later commands.
+
+## 3. Policy resolves at a particular moment
+
+In the interactive terminal interface (TUI), pi-schematic resolves `model`, `model-group`, and `thinking` while idle input is being handled, before it expands the slash command. It postpones `readonly` to `before_agent_start`, where complete skill metadata is available. This split means a workflow's model policy is decided before its procedure expands, while readonly is applied at the later lifecycle point intended for that metadata.
+
+The same automatic policy is not applied everywhere. Headless and RPC invocations ignore saved-workflow model-selection policy and readonly policy. They therefore do not gain these settings merely from the workflow frontmatter. Policy lookup also applies only to the first token of a slash command: embedded text such as `/review/typo` does not select the `/review` workflow's policy.
+
+The policy has a separate rule for an active exchange. During a streaming steer or follow-up, a command carrying `model`, `model-group`, or `thinking` is blocked with a warning that it requires an idle agent. A command carrying `readonly` is blocked in the same circumstance. A streaming command without either model-selection or readonly frontmatter continues, rather than being stopped by this policy. A successful readonly workflow remains a session posture because its restrictions are enforced where tools are called.
+
+## 4. Warnings preserve the current session when policy cannot apply
+
+Not every frontmatter problem has the same result. An invalid `readonly`, `model-group`, `model`, or `thinking` value is ignored and produces a TUI warning naming both the field and its source file; malformed frontmatter or an unreadable workflow file is likewise ignored with a warning. In particular, invalid `thinking` does not prevent an otherwise valid explicit model from applying: the invalid thinking value is warned about and left unapplied.
+
+By contrast, an explicit model that is unknown, unauthenticated, unavailable, or cannot be switched to blocks command expansion and displays an error. An unknown or unusable Model Group does the same. A failed model change leaves the current model and thinking level unchanged and records no successful model, group, or thinking selection. The streaming block has that same non-mutating character: it leaves model and thinking unchanged and records no successful selection entry.
+
+Within this reviewed workflow-frontmatter scope, the baseline identifies no additional known gaps. The appendix keeps the atomic behaviour rows stable for later comparison; they are the detailed contracts behind the narrative above.
+
+## Appendix — baseline behaviour rows
+
+<details>
+<summary><b>PB-WORKFLOW-01 … 39 — 39 atomic behaviour rows, evidence at 48b5241</b></summary>
+
+### 1. Saved procedures and invocation
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -19,7 +56,7 @@ This chapter specifies reusable saved-prompt and skill procedures: how an operat
 | PB-WORKFLOW-09 | `$@` in a workflow body expands to the argument supplied after its slash command. | `README.md:58-60`, `README.md:114-114` |
 | PB-WORKFLOW-10 | A saved workflow owns the repeatable procedure; a named Model Group owns the replaceable model choice. | `README.md:108-114` |
 
-## 2. Frontmatter policy contract
+### 2. Frontmatter policy contract
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -37,7 +74,7 @@ This chapter specifies reusable saved-prompt and skill procedures: how an operat
 | PB-WORKFLOW-22 | `thinking` alone changes the current model’s thinking level without switching models. | `index.ts:403-415` |
 | PB-WORKFLOW-23 | Successful frontmatter model and thinking changes remain in effect for later commands. | `README.md:143-143` |
 
-## 3. Resolution timing and enforcement
+### 3. Resolution timing and enforcement
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -50,7 +87,7 @@ This chapter specifies reusable saved-prompt and skill procedures: how an operat
 | PB-WORKFLOW-30 | A streaming command without model-selection or readonly frontmatter continues rather than being blocked by this policy. | `index.ts:417-429` |
 | PB-WORKFLOW-31 | Readonly posture is enforced at the tool boundary after a workflow activates it. | `index.ts:568-604` |
 
-## 4. Visible failures and invalid policy
+### 4. Visible failures and invalid policy
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
@@ -63,10 +100,4 @@ This chapter specifies reusable saved-prompt and skill procedures: how an operat
 | PB-WORKFLOW-38 | A failed model change leaves the current model and thinking level unchanged. | `index.ts:289-299`, `index.ts:324-327`, `index.ts:369-374` |
 | PB-WORKFLOW-39 | A streaming model-selection block leaves model and thinking unchanged and records no successful selection entry. | `index.ts:417-429`, `tests/unit/model-group-frontmatter.test.ts:895-912` |
 
-## Limits, edge cases, and failure modes
-
-The frontmatter policy is only applied to a slash command’s first token: embedded slash text such as `/review/typo` does not select that workflow policy (`tests/unit/model-group-frontmatter.test.ts:914-947`). A missing frontmatter field is a no-op (`frontmatter-cache.ts:101-115`). Model selection requires an interactive TUI and an idle agent; headless/RPC callers must select model and readonly posture by their own invocation mechanism. Readonly is a workflow posture enforced by pi-schematic, not permission declared by the procedure text itself.
-
-## Known gaps / open questions (not baseline rows)
-
-None identified in the reviewed workflow-frontmatter scope.
+</details>
