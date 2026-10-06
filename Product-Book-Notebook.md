@@ -1,7 +1,6 @@
-<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # Notebook — Short-Lived Shared Memory
 
-> **Part of the [Product Book](Product-Book).** Evidence revisions are defined in the appendix: `238d5d9` for size-contract rows and `48b5241` for unprefixed citations.
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 The notebook is `pi-schematic`'s shared, deliberately short-lived memory. It gives the agent a small set of named Markdown pages it can write, read, and list while working, so that decisions and other hard-won knowledge survive deliberate context cuts *inside one task*. It is not a long-lived memory product: pages belong to the current work stream and disappear with it. The implementation-level [`docs/notebook.md`](https://github.com/chunkhound/pi-schematic/blob/docs/notebook-product-book/docs/notebook.md) inventory (`NB-*` IDs) has not been refreshed for the size contract documented here; its clipping claims need a separate refresh.
 
@@ -48,7 +47,7 @@ The notebook is shared machinery, not a single-context scratchpad. Every agent s
 <details>
 <summary><b>PB-NOTEBOOK-01 … 49 — 49 atomic behaviour rows</b></summary>
 
-Evidence prefixed `238d5d9:` documents size-contract rows at that revision. Unprefixed citations document `48b5241`, including rows -16 and -19. Read line numbers at the stated revision. The linked `NB-*` inventory above has not been refreshed.
+Read line numbers at `238d5d9`. The linked `NB-*` inventory above has not been refreshed.
 
 **Clipping visibility:** -14/-15 describe index/plain previews with no clipping marker. Clipping is recorded by a durable flag and surfaced through a read notice and human-only selector badge; custom write/read tool renderers have no clipping badges. Blank-first-line truncation that would retain zero content is rejected.
 
@@ -58,11 +57,11 @@ Evidence prefixed `238d5d9:` documents size-contract rows at that revision. Unpr
 | --- | --- | --- |
 | PB-NOTEBOOK-01 | A notebook is a set of agent-named pages, each mapping one name to one Markdown body. | `state.ts:16` |
 | PB-NOTEBOOK-02 | Pages are scoped to the active session branch and work stream, rather than providing forever memory. | `docs/architecture.md:52` |
-| PB-NOTEBOOK-03 | `notebook_write` requires string `name` and string `content` parameters. | `notebook/tools.ts:19-30` |
-| PB-NOTEBOOK-04 | `notebook_write` describes kebab-case names as a preference for stable, subject-oriented identifiers. | `notebook/tools.ts:19-22` |
-| PB-NOTEBOOK-05 | Writing an existing page name replaces its whole body, making same-name writes a refinement rather than an append or merge. | `notebook/tools.ts:67-70`; `notebook/store.ts:90-98` |
-| PB-NOTEBOOK-06 | Notebook writes are serialized, so competing same-name writes take effect in completion order. | `notebook/tools.ts:65-70`; `notebook/store.ts:24-49` |
-| PB-NOTEBOOK-07 | A successful write reports `Saved notebook page "<name>".` and the current page list; clipped writes also report retained amounts and advise splitting. | `238d5d9:notebook/tools.ts:124-155` |
+| PB-NOTEBOOK-03 | `notebook_write` requires string `name` and string `content` parameters. | `notebook/tools.ts:29-41` |
+| PB-NOTEBOOK-04 | `notebook_write` describes kebab-case names as a preference for stable, subject-oriented identifiers. | `notebook/tools.ts:29-32` |
+| PB-NOTEBOOK-05 | Writing an existing page name replaces its whole body, making same-name writes a refinement rather than an append or merge. | `notebook/tools.ts:78-81`; `notebook/store.ts:154-165` |
+| PB-NOTEBOOK-06 | Notebook writes are serialized, so competing same-name writes take effect in completion order. | `notebook/tools.ts:76-81`; `notebook/store.ts:24-49` |
+| PB-NOTEBOOK-07 | A successful write reports `Saved notebook page "<name>".` and the current page list; clipped writes also report retained amounts and advise splitting. | `notebook/tools.ts:124-155` |
 | PB-NOTEBOOK-08 | The notebook doctrine treats re-derivable code facts as discardable cache material at handoff. | `system-prompt.ts:30-34` |
 | PB-NOTEBOOK-09 | The notebook doctrine says to keep and refresh non-recoverable user guidance, learned approaches, design, task scope, and working memory. | `system-prompt.ts:30-35` |
 
@@ -70,16 +69,16 @@ Evidence prefixed `238d5d9:` documents size-contract rows at that revision. Unpr
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-NOTEBOOK-10 | `notebook_read` requires a string page `name`. | `notebook/tools.ts:32-36` |
-| PB-NOTEBOOK-11 | Reading an existing page returns its full stored body between `--- <name> ---` delimiters, plus a notice when clipped at write time (see -48). | `238d5d9:notebook/tools.ts:218-233` |
-| PB-NOTEBOOK-12 | Reading a missing page does not throw; it reports `Notebook page "<name>" not found.` and returns the current page list. | `notebook/tools.ts:177-188` |
-| PB-NOTEBOOK-13 | `notebook_index` takes no parameters. | `notebook/tools.ts:38`; `notebook/tools.ts:209-249` |
-| PB-NOTEBOOK-14 | `notebook_index` lists pages alphabetically as name plus first-line preview, or shows `(empty)`. | `notebook/tools.ts:233-245`; `notebook/store.ts:51-72` |
+| PB-NOTEBOOK-10 | `notebook_read` requires a string page `name`. | `notebook/tools.ts:43-47` |
+| PB-NOTEBOOK-11 | Reading an existing page returns its full stored body between `--- <name> ---` delimiters, plus a notice when clipped at write time (see -48). | `notebook/tools.ts:218-233` |
+| PB-NOTEBOOK-12 | Reading a missing page does not throw; it reports `Notebook page "<name>" not found.` and returns the current page list. | `notebook/tools.ts:199-210` |
+| PB-NOTEBOOK-13 | `notebook_index` takes no parameters. | `notebook/tools.ts:49`; `notebook/tools.ts:235-275` |
+| PB-NOTEBOOK-14 | `notebook_index` lists pages alphabetically as name plus first-line preview, or shows `(empty)`. | `notebook/tools.ts:259-271`; `notebook/store.ts:51-72` |
 | PB-NOTEBOOK-15 | A page preview is its first line, capped at 80 characters; longer lines show 77 characters followed by `...`. | `notebook/store.ts:51-60` |
-| PB-NOTEBOOK-16 | `notebook_write` head-truncates content at the first of 2,000 lines or 50 KiB, retaining the beginning rather than the tail. | `notebook/tools.ts:25-30`; `notebook/store.ts:5-8`; `notebook/store.ts:81-86` |
-| PB-NOTEBOOK-17 | Clipped writes report limiting dimension, retained/submitted lines and bytes, tail loss and split advice in final/onUpdate text; details contain `truncation` and `clipped`. | `238d5d9:notebook/tools.ts:22-24,128-155`; `238d5d9:notebook/store.ts:141-150` |
-| PB-NOTEBOOK-18 | Oversized-first-line or blank-first-line truncation retaining zero content is explicitly rejected before mutation; prior body, flag, epoch and entries remain unchanged. Untruncated empty writes remain valid. | `238d5d9:notebook/store.ts:118-165` |
-| PB-NOTEBOOK-19 | No page-count cap or accumulated-page-size warning is exposed. | `notebook/store.ts:51-98`; `index.ts:775-802` |
+| PB-NOTEBOOK-16 | `notebook_write` head-truncates content at the first of 2,000 lines or 50 KiB, retaining the beginning rather than the tail. | `notebook/tools.ts:35-41`; `notebook/store.ts:5-8`; `notebook/store.ts:116-121` |
+| PB-NOTEBOOK-17 | Clipped writes report limiting dimension, retained/submitted lines and bytes, tail loss and split advice in final/onUpdate text; details contain `truncation` and `clipped`. | `notebook/tools.ts:22-24,128-155`; `notebook/store.ts:141-150` |
+| PB-NOTEBOOK-18 | Oversized-first-line or blank-first-line truncation retaining zero content is explicitly rejected before mutation; prior body, flag, epoch and entries remain unchanged. Untruncated empty writes remain valid. | `notebook/store.ts:118-165` |
+| PB-NOTEBOOK-19 | No page-count cap or accumulated-page-size warning is exposed. | `notebook/store.ts:51-165`; `index.ts:775-802` |
 
 ### 3. Active topic and `/notebook`
 
@@ -95,20 +94,20 @@ Evidence prefixed `238d5d9:` documents size-contract rows at that revision. Unpr
 | PB-NOTEBOOK-27 | `/notebook <topic>` sets a human-sourced topic. | `index.ts:648-655` |
 | PB-NOTEBOOK-28 | When `/notebook <topic>` changes an existing topic, the UI warns that it is a likely task boundary and recommends handoff before continuing. | `index.ts:652-661` |
 | PB-NOTEBOOK-29 | A successful handoff clears the active topic, requiring the next context to establish a fresh semantic frame. | `handoff/tool.ts:153-166`; `system-prompt.ts:49-52` |
-| PB-NOTEBOOK-30 | `/new` clears both notebook pages and the active topic. | `state.ts:216-230` |
+| PB-NOTEBOOK-30 | `/new` clears both notebook pages and the active topic. | `state.ts:220-235` |
 | PB-NOTEBOOK-31 | The status bar shows `🧭 <topic>` when set and dim `🧭 -` when no topic is active. | `tui.ts:72-78` |
 
 ### 4. Continuity, branch reconstruction, and handoff pruning
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-NOTEBOOK-32 | Pages survive handoff and resume within the same work stream because they are stored in session custom entries. | `docs/architecture.md:52`; `notebook/store.ts:90-98` |
-| PB-NOTEBOOK-33 | Page content is stored durably with its committed generation, so a resume reconstructs the newest committed version rather than an abandoned one. | `notebook/store.ts:93-98` |
-| PB-NOTEBOOK-34 | Committing a generation makes the current page set visible; a newer committed generation supersedes earlier ones. | `notebook/store.ts:126-130`; `notebook/store.ts:147-149` |
-| PB-NOTEBOOK-35 | On session start and session-tree navigation, the visible notebook is reconstructed from the active branch. | `notebook/rehydration.ts:1-15`; `notebook/rehydration.ts:126-134`; `index.ts:960-969` |
-| PB-NOTEBOOK-36 | Reconstruction scans page entries newest-to-oldest and retains only pages in the committed generation. | `notebook/rehydration.ts:84-107` |
+| PB-NOTEBOOK-32 | Pages survive handoff and resume within the same work stream because they are stored in session custom entries. | `docs/architecture.md:52`; `notebook/store.ts:154-165` |
+| PB-NOTEBOOK-33 | Page content is stored durably with its committed generation, so a resume reconstructs the newest committed version rather than an abandoned one. | `notebook/store.ts:159-165` |
+| PB-NOTEBOOK-34 | Committing a generation makes the current page set visible; a newer committed generation supersedes earlier ones. | `notebook/store.ts:195-199`; `notebook/store.ts:222-224` |
+| PB-NOTEBOOK-35 | On session start and session-tree navigation, the visible notebook is reconstructed from the active branch. | `notebook/rehydration.ts:1-15`; `notebook/rehydration.ts:132-140`; `index.ts:960-969` |
+| PB-NOTEBOOK-36 | Reconstruction scans page entries newest-to-oldest and retains only pages in the committed generation. | `notebook/rehydration.ts:86-113` |
 | PB-NOTEBOOK-37 | Handoff accepts optional `discardPages` page names to remove stale pages. | `handoff/tool.ts:302-315` |
-| PB-NOTEBOOK-38 | Requested page discards are staged and become visible only after successful handoff compaction. | `notebook/store.ts:107-144`; `handoff/tool.ts:339-360` |
+| PB-NOTEBOOK-38 | Requested page discards are staged and become visible only after successful handoff compaction. | `notebook/store.ts:176-219`; `handoff/tool.ts:339-360` |
 | PB-NOTEBOOK-39 | If a discard cannot be committed after compaction, all pages are retained and the handoff completion reports a warning. | `handoff/tool.ts:233-246` |
 
 ### 5. Agent, child, and TUI surfaces
@@ -126,9 +125,9 @@ Evidence prefixed `238d5d9:` documents size-contract rows at that revision. Unpr
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-NOTEBOOK-46 | Write tool and content-parameter descriptions state caps, head retention, reporting and empty-head rejection; cap wording derives from `DEFAULT_MAX_LINES` / `DEFAULT_MAX_BYTES`. | `238d5d9:notebook/tools.ts:10,17-20,34-39,79-85` |
-| PB-NOTEBOOK-47 | Optional v1 `clipped` metadata records latest accepted write clipping, survives reconstruction and discard staging, and clears on complete overwrite; absent legacy flags mean no recorded clipping. Quantities are not persisted. | `238d5d9:notebook/store.ts:156-165,202-211`; `238d5d9:notebook/rehydration.ts:17-23,104-112` |
-| PB-NOTEBOOK-48 | A flagged page's read result appends `Notice: This page was clipped at write time; its stored body is incomplete.` and exposes `details.clipped`; complete pages omit the notice. The read description explains it. | `238d5d9:notebook/tools.ts:163-167,218-233` |
-| PB-NOTEBOOK-49 | `/notebook` selector previews append the human-only `[truncated]` badge for flagged pages; plain previews/index and model listings remain undecorated. Stored bodies are unchanged by the badge. | `238d5d9:notebook/store.ts:55-82`; `238d5d9:index.ts:689-693` |
+| PB-NOTEBOOK-46 | Write tool and content-parameter descriptions state caps, head retention, reporting and empty-head rejection; cap wording derives from `DEFAULT_MAX_LINES` / `DEFAULT_MAX_BYTES`. | `notebook/tools.ts:10,17-20,34-39,79-85` |
+| PB-NOTEBOOK-47 | Optional v1 `clipped` metadata records latest accepted write clipping, survives reconstruction and discard staging, and clears on complete overwrite; absent legacy flags mean no recorded clipping. Quantities are not persisted. | `notebook/store.ts:156-165,202-211`; `notebook/rehydration.ts:17-23,104-112` |
+| PB-NOTEBOOK-48 | A flagged page's read result appends `Notice: This page was clipped at write time; its stored body is incomplete.` and exposes `details.clipped`; complete pages omit the notice. The read description explains it. | `notebook/tools.ts:163-167,218-233` |
+| PB-NOTEBOOK-49 | `/notebook` selector previews append the human-only `[truncated]` badge for flagged pages; plain previews/index and model listings remain undecorated. Stored bodies are unchanged by the badge. | `notebook/store.ts:55-82`; `index.ts:689-693` |
 
 </details>

@@ -1,6 +1,6 @@
 # TUI & Observability
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 Pi is a terminal coding agent; pi-schematic is an extension that adds session tooling to it. Most of that tooling is felt through Pi's terminal interface (its **TUI**): a status bar reporting the state of the session, slash commands that open small overlays, and a live view of any child agent the parent delegates to. This chapter covers the status bar and its pressure cues, the commands and overlays, live rendering of a spawned child, inline tool output, and how the interface stays safe and responsive under load. The behaviour rows behind the prose are collected verbatim in the appendix.
 
@@ -49,7 +49,7 @@ One behaviour sits outside the baseline rows and is recorded as a known gap rath
 ## Appendix — baseline behaviour rows
 
 <details>
-<summary><b>PB-TUI-01 … PB-TUI-45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+<summary><b>PB-TUI-01 … PB-TUI-45 — 45 atomic behaviour rows</b></summary>
 
 ### Status bar and context pressure
 
@@ -113,11 +113,11 @@ One behaviour sits outside the baseline rows and is recorded as a known gap rath
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-TUI-39 | An inline `notebook_write` call shows the page name and its first-line preview. | `notebook/tools.ts:88-96` |
-| PB-TUI-40 | A completed `notebook_write` renders `✓ Saved "<name>"` with its preview; expanding it also lists current page names. | `notebook/tools.ts:99-110` |
-| PB-TUI-41 | A successful `notebook_read` renders `✓ "<name>"` and reveals the full body only when expanded. | `notebook/tools.ts:155-169` |
-| PB-TUI-42 | A missing `notebook_read` renders `✗ "<name>" not found`. | `notebook/tools.ts:155-162` |
-| PB-TUI-43 | `notebook_index` renders `📒 N page(s)`, expands to the page list, and renders `📒 (empty)` for no pages. | `notebook/tools.ts:221-231` |
+| PB-TUI-39 | An inline `notebook_write` call shows the page name and its first-line preview. | `notebook/tools.ts:100-108` |
+| PB-TUI-40 | A completed `notebook_write` renders `✓ Saved "<name>"` with its preview; expanding it also lists current page names. | `notebook/tools.ts:111-122` |
+| PB-TUI-41 | A successful `notebook_read` renders `✓ "<name>"` and reveals the full body only when expanded. | `notebook/tools.ts:177-191` |
+| PB-TUI-42 | A missing `notebook_read` renders `✗ "<name>" not found`. | `notebook/tools.ts:177-184` |
+| PB-TUI-43 | `notebook_index` renders `📒 N page(s)`, expands to the page list, and renders `📒 (empty)` for no pages. | `notebook/tools.ts:247-257` |
 | PB-TUI-44 | Model Group configuration and boot-validation problems are delivered as warning notifications rather than silently ignored. | `index.ts:939-950` |
 | PB-TUI-45 | A child result is capped at 2,000 lines or 50 KB and reports an advisory when truncation occurs. | `spawn/index.ts:52-53`, `spawn/index.ts:108-132` |
 

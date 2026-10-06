@@ -1,4 +1,3 @@
-<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # Product Book
 
 > **Status: draft for review.** A description of what `pi-schematic` is and how it behaves,
@@ -6,11 +5,9 @@
 > target state is confirmed.
 
 This book explains `pi-schematic` as a product: what problem it solves, what an operator and
-their agent can do with it, and where its edges are. It is baselined at **`pi-schematic` @
-`48b5241`** (`main`, 2026-09-28, package version `0.6.0`). Every factual statement is tied to the
-code at its stated evidence revision. [Notebook](Product-Book-Notebook) size-contract rows cite
-**`238d5d9`**; unprefixed Notebook citations and other chapters, including Pi-version claims,
-use the general baseline. The chapters are written for an intelligent reader who is new to the
+their agent can do with it, and where its edges are. It is built from **`pi-schematic` @
+`238d5d9`** (`main`, 2026-10-06, package version `0.6.0`). Every factual statement is tied to that
+revision. The chapters are written for an intelligent reader who is new to the
 project and possibly new to Pi, and each one ends with a collapsed list of the exact behaviours
 it describes, so the same text serves both a first read and later change work.
 
@@ -104,7 +101,7 @@ cut. They advise; they never force.
 
 The product is opinionated, and its limits are part of the deal.
 
-It requires **Pi 0.84.1+** and **Node.js 22.19.0+**, and the documented install also turns off
+It requires **Pi 0.99.2+** and **Node.js 22.19.0+**, and the documented install also turns off
 Pi's built-in compaction so that handoff owns deliberate restarts. Children return condensed
 results and cannot delegate or hand off, and there is no worktree isolation or per-child tool
 policy — a child shares the parent's working directory and authority.
@@ -143,7 +140,7 @@ behaviour is incomplete. They are observations, not fixes.
   No aggregate cap or warning is exposed. See [Notebook](Product-Book-Notebook), claims -07/-11/-17/-18/-46…-49.
 - **The 70% advice differs from its documentation.** The changelog says the 70%+ tier warns that
   automatic compaction may trigger soon, but the generated default nudge says only that topic
-  discipline is urgent (`watchdog.ts:63-72`, `CHANGELOG.md:149-150`).
+  discipline is urgent (`watchdog.ts:63-72`, `CHANGELOG.md:153-154`).
 - **Handoff recovery is quiet.** Recovery has no product-visible timeout or attempt counter; only
   the required-handoff cancellation (5 turns) surfaces to the operator.
 - **One diagnostics exception.** The repository forbids extension-host `console.*`, but

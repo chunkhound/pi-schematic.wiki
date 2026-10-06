@@ -1,10 +1,10 @@
-<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
+<!-- wiki-provenance: code=238d5d9 wiki-parent=aca8d83 -->
 Welcome to the pi-schematic wiki!
 
 ## Product Book
 
-An observable-behaviour reference for pi-schematic. The general baseline is `48b5241`
-(`main`, 2026-09-28); Notebook size-contract rows describe `238d5d9`. **Draft for review.**
+An observable-behaviour reference for pi-schematic, built from `pi-schematic` @ `238d5d9`
+(`main`, 2026-10-06). **Draft for review.**
 
 - [Product Book](Product-Book) — cover, product thesis, and reading guide
 - [Spawn — Delegation in Clean Contexts](Product-Book-Spawn)
@@ -19,10 +19,10 @@ An observable-behaviour reference for pi-schematic. The general baseline is `48b
 
 ## Spec-to-Contracts Junction
 
-The Product Book mapped onto the existing tests that seal each claim. Evidence uses `48b5241`
-as the general baseline and `238d5d9` for Notebook's size contract. Notebook has 49 claims and
-52 junction rows: 40 asserted / 11 partly asserted / 1 unrepresented row. **Draft for review.**
-Every claim is listed; uncovered surfaces are marked explicitly.
+The Product Book mapped onto the existing tests that seal each claim, at `pi-schematic` @
+`238d5d9`. Notebook has 49 claims and 52 junction rows: 40 asserted / 11 partly asserted /
+1 unrepresented row. **Draft for review.** Every claim is listed; uncovered surfaces are marked
+explicitly.
 
 - [Spec-to-Contracts — index & contracts registry](Spec2Contract) — method, fixture registry (T01–T48), and coverage rollup
 - [Spawn](Spec2Contract-Spawn)

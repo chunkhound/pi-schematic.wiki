@@ -1,6 +1,6 @@
 # Readonly — Research Guardrail
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 Readonly gives a Pi coding-agent session a research posture: the agent can continue to inspect material and delegate work, but ordinary editing and filesystem mutation are restricted. This is useful when the task is to understand or review rather than change a project. The posture applies to both the main agent and children it starts, with different safeguards for direct editing tools and shell commands. It is a coding guardrail, not a hardened security boundary.
 
@@ -37,7 +37,7 @@ While readonly is on, the status bar displays `🔒 readonly`; it disappears whe
 ## Appendix — baseline behaviour rows
 
 <details>
-<summary><b>PB-READONLY-01 … 45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+<summary><b>PB-READONLY-01 … 45 — 45 atomic behaviour rows</b></summary>
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |

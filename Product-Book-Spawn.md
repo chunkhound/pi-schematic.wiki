@@ -1,6 +1,6 @@
 # Spawn — Delegation in Clean Contexts
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 A Pi coding agent can hand a focused task to a child agent through `spawn`, then receive a concise result back in its own conversation. The child works in a separate context rather than carrying the parent's full transcript, while retaining the tools and working directory needed to do the task. Delegation can also choose a model suited to the task and require particular capabilities before work begins. The [live display of child activity](Product-Book-TUI) is covered in the TUI chapter.
 
@@ -35,7 +35,7 @@ Even a concise report has a hard display limit: child result text is restricted 
 ## Appendix — baseline behaviour rows
 
 <details>
-<summary><b>PB-SPAWN-01 … PB-SPAWN-45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+<summary><b>PB-SPAWN-01 … PB-SPAWN-45 — 45 atomic behaviour rows</b></summary>
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |

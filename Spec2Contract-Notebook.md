@@ -1,4 +1,3 @@
-<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # Spec-to-contracts — Notebook (book ↔ in-tests contracts)
 
 This page maps the Product Book **Notebook** area (left-space IDs `PB-NOTEBOOK-01`…`-49`,
@@ -8,7 +7,7 @@ fixture family **T08** (`notebook.test.ts`), **T09** (`topic.test.ts`), and **T1
 spawn family **T01/T06**. Junction rows below cite the named test case(s) that carry each
 assertion; split rows for a single claim are labelled by aspect in Notes.
 
-**Evidence baselines:** size-contract claims/tests describe `238d5d9`; other mappings use `48b5241`. T08 is `tests/unit/notebook.test.ts`; T37 is `tests/unit/state-invariants.test.ts`. Size-contract claims use these existing fixture IDs.
+T08 is `tests/unit/notebook.test.ts`; T37 is `tests/unit/state-invariants.test.ts`. All claims map to these existing fixtures.
 
 **KEEP is not a coverage status.** -14/-15 describe index/plain previews with no clipping marker. Their ✅ status comes from the named T08 regression tests below. Clipping is recorded by a durable flag and surfaced through a read notice and human-only selector badge; custom write/read tool renderers have no clipping badges.
 
@@ -23,7 +22,7 @@ assertion; split rows for a single claim are labelled by aspect in Notes.
 | PB-NOTEBOOK-04 | `notebook_write` describes kebab-case / stable subject-oriented names | T08 | ◐ partly asserted | T08 "notebook tool definitions include prompt hints…" asserts guidelines `/subject-oriented pages/i`; the "kebab-case" wording in the `name` param description is not asserted. |
 | PB-NOTEBOOK-05 | Same-name write replaces whole body (refinement, not append/merge) | T08, T47 | ✅ asserted | T08 "saveNotebookPage serializes concurrent writes and preserves completion order" (`entry-a` → "second"), "session_tree…" (`a-v2`); T47 "notebook_write overwrites existing page" (v2 present, v1 absent). |
 | PB-NOTEBOOK-06 | Writes serialized; same-name writes land in completion order | T08 | ✅ asserted | T08 "saveNotebookPage serializes concurrent writes and preserves completion order", "saveNotebookPage keeps write order across runtime singleton swaps". |
-| PB-NOTEBOOK-07 | Success + page list; clipped writes add report and split advice | T08, T47 | ✅ asserted | T08 "complete writes preserve their text list and existing detail fields", "write final and update text report clipping without a badge", "write final and update text report byte clipping" (`notebook.test.ts:1098-1129,1448-1468` at `238d5d9`); T47 "notebook write/read round-trip". |
+| PB-NOTEBOOK-07 | Success + page list; clipped writes add report and split advice | T08, T47 | ✅ asserted | T08 "complete writes preserve their text list and existing detail fields", "write final and update text report clipping without a badge", "write final and update text report byte clipping" (`notebook.test.ts:1098-1129,1448-1468`); T47 "notebook write/read round-trip". |
 | PB-NOTEBOOK-08 | Doctrine: re-derivable code facts are discardable cache material | T10, T11 | ✅ asserted | T10 CONTEXT_PRIMER test asserts rules `/discard pages holding only recoverable code facts/i`; T11 "handoff tool metadata and schema describe the prompt contract" asserts `/reusable knowledge/i`. |
 | PB-NOTEBOOK-09 | Doctrine: keep/refresh non-recoverable guidance, design, scope, working memory | T10 | ✅ asserted | T10 CONTEXT_PRIMER test asserts rules `/non-recoverable knowledge/i` and `/current state, blockers, and next steps/i`. |
 | PB-NOTEBOOK-10 | `notebook_read` requires string page `name` | T08 | ◐ partly asserted | T08 reads with `{name}`; required-schema (missing `name` rejected) not checked. |

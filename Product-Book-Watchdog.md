@@ -1,6 +1,6 @@
 # Context Awareness — Advisory Pressure & the Primacy Zone
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 Pi is a coding-agent harness; `pi-schematic` is an extension that adds context-management primitives. A coding agent works inside a **context window** — the fixed budget of tokens the model can consider at once — and pi-schematic treats roughly the first 30% as the **primacy zone**, the region the model uses most reliably. Because agents can degrade well before the window is full, the system keeps telling the agent how much pressure it is under, so it can decide when to delegate, hand off, or continue.
 
@@ -44,12 +44,12 @@ The ordinary bands inject advice and nothing more — no automatic compaction, n
 
 ## Known gaps / open questions (not baseline rows)
 
-- **Gap — 70% message mismatch:** the changelog says the 70%+ tier warns that automatic compaction may trigger soon (`CHANGELOG.md:149-150`), but the current generated default nudge says only that topic discipline is urgent (`watchdog.ts:63-72`).
+- **Gap — 70% message mismatch:** the changelog says the 70%+ tier warns that automatic compaction may trigger soon (`CHANGELOG.md:153-154`), but the current generated default nudge says only that topic discipline is urgent (`watchdog.ts:63-72`).
 
 ## Appendix — baseline behaviour rows
 
 <details>
-<summary><b>PB-WATCHDOG-01 … 45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+<summary><b>PB-WATCHDOG-01 … 45 — 45 atomic behaviour rows</b></summary>
 
 ### 1. Pressure bands and visible context state
 
@@ -61,9 +61,9 @@ The ordinary bands inject advice and nothing more — no automatic compaction, n
 | PB-WATCHDOG-04 | At 30–49% usage, the default reminder opens with `Context at <rounded>% — choose your next step by topic fit.` | `watchdog.ts:63-72` |
 | PB-WATCHDOG-05 | At 50–69% usage, the default reminder opens with `Context at <rounded>% — topic discipline matters now.` | `watchdog.ts:63-72` |
 | PB-WATCHDOG-06 | At 70% or higher, the default reminder opens with `Context at <rounded>% — topic discipline is urgent.` | `watchdog.ts:63-72` |
-| PB-WATCHDOG-07 | The documented intent of the 30–49% tier is a primacy-zone reminder. | `CHANGELOG.md:149-150` |
-| PB-WATCHDOG-08 | The documented intent of the 50–69% tier is to consider handoff soon. | `CHANGELOG.md:149-150` |
-| PB-WATCHDOG-09 | The documented intent of the 70%+ tier is to warn that automatic compaction may trigger soon. | `CHANGELOG.md:149-150` |
+| PB-WATCHDOG-07 | The documented intent of the 30–49% tier is a primacy-zone reminder. | `CHANGELOG.md:153-154` |
+| PB-WATCHDOG-08 | The documented intent of the 50–69% tier is to consider handoff soon. | `CHANGELOG.md:153-154` |
+| PB-WATCHDOG-09 | The documented intent of the 70%+ tier is to warn that automatic compaction may trigger soon. | `CHANGELOG.md:153-154` |
 | PB-WATCHDOG-10 | Ordinary reminders are throttled to one delivery on entry into each band: 30–49%, 50–69%, and 70%+. | `index.ts:895-904` |
 | PB-WATCHDOG-11 | Returning below 30% clears the remembered watchdog band, allowing a later re-entry to receive a reminder. | `index.ts:885-892` |
 | PB-WATCHDOG-12 | A delivered watchdog reminder is appended as a `custom` message of type `pi-schematic-watchdog` with `display: false`; it reaches the LLM without appearing in the visible conversation. | `index.ts:906-917` |
@@ -91,7 +91,7 @@ The ordinary bands inject advice and nothing more — no automatic compaction, n
 | PB-WATCHDOG-29 | Changing readonly posture creates a one-shot, hidden `pi-schematic-readonly-nudge` so the LLM receives its current readonly constraints. | `index.ts:820-841` |
 | PB-WATCHDOG-30 | In readonly mode with neither a pending handoff nor a topic boundary, regular watchdog reminders are suppressed rather than repeated. | `index.ts:844-868` |
 | PB-WATCHDOG-31 | In readonly mode, an eligible human-set topic boundary activates the same temporary handoff exception as an explicit `/handoff`, and the UI warns that the handoff must be completed before normal work continues. | `readonly-boundary.ts:18-25`; `readonly-boundary.ts:34-48`; `notifications.ts:83-85` |
-| PB-WATCHDOG-32 | An ineligible human topic boundary in readonly mode remains advisory and is retained for later promotion; it is not promoted until context is handoff-eligible. | `index.ts:849-864`; `state.ts:27-32` |
+| PB-WATCHDOG-32 | An ineligible human topic boundary in readonly mode remains advisory and is retained for later promotion; it is not promoted until context is handoff-eligible. | `index.ts:849-864`; `state.ts:30-35` |
 | PB-WATCHDOG-33 | A handoff is eligible only when measured or estimated context reaches 30,000 tokens. | `handoff/eligibility.ts:1-2`; `handoff/eligibility.ts:36-39` |
 
 ### 3. The teaching surface injected before an agent starts

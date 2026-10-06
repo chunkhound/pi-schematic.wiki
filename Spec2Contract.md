@@ -1,4 +1,3 @@
-<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # spec-to-contracts — product-book ↔ contracts junction (pi-schematic, v1)
 
 This is the **canonical junction between two spaces** — not a second product specification.
@@ -13,9 +12,9 @@ carries only stable claim IDs and contains no status markers. A materialized tes
 for its pair; this junction is the sole coverage record.
 
 **Materialization rule.** Every fixture in the registry is a test that **already exists** in the
-repository. The evidence baselines are `48b5241` generally and `238d5d9` for Notebook's size
-contract. This junction records which existing test represents which book claim; it does not add,
-plan, modify or remove tests. No implementation or new coverage is claimed here.
+repository at `pi-schematic` @ `238d5d9`. This junction records which existing test represents
+which book claim; it does not add, plan, modify or remove tests. No implementation or new
+coverage is claimed here.
 
 **Allocation ledger.** Ledger head = **T48** (`tests/typecheck/`, the compile-only contract).
 Fixture IDs are allocated sequentially in registry reading order, are never renumbered or reused,
@@ -31,12 +30,11 @@ claim status is derived from all of its rows (any `⚠️` row ⇒ `⚠️`; els
 `✅`). Adding an aspect never invents a product promise; uncovered surfaces are marked, never
 silently dropped.
 
-**Evidence baselines.** The general book-claim baseline is wiki `chunkhound/pi-schematic`,
-`Product-Book` + 9 chapter pages at `d999fbe`. Code/tests use `pi-schematic` @ `48b5241`
-(`main`, 2026-09-28, v0.6.0), or `238d5d9` for Notebook's size contract. Unprefixed Notebook
-citations use the general code baseline. Notebook claims -46…-49 use T08/T37; the fixture
-ledger head is T48. This is the pi-schematic analogue of the reference junction
-`grzegorznowak/pi-cure-light-census#3`.
+**Evidence baselines.** The book and its contracts are at `pi-schematic` @ `238d5d9`
+(`main`, 2026-10-06, v0.6.0). The wiki records its at-checksum with a single
+`<!-- wiki-provenance: code=<sha> wiki-parent=<sha> -->` marker on the [Home](Home) page.
+Notebook claims -46…-49 use T08/T37; the fixture ledger head is T48. This is the pi-schematic
+analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 
 ## Page tree
 
@@ -184,7 +182,7 @@ The book's *Honest caveats* section is deliberately reflected rather than smooth
 
 | Book caveat | Junction rows |
 |---|---|
-| Notebook clipping reported/rejected; index remains undecorated, no aggregate cap | At `238d5d9`, `PB-NOTEBOOK-14/-15/-16/-17/-18/-46…-49` are ✅ for the documented semantics, including undecorated index/plain previews. `PB-NOTEBOOK-19` is ⚠️. See [Notebook](Spec2Contract-Notebook) for named tests. |
+| Notebook clipping reported/rejected; index remains undecorated, no aggregate cap | `PB-NOTEBOOK-14/-15/-16/-17/-18/-46…-49` are ✅ for the documented semantics, including undecorated index/plain previews. `PB-NOTEBOOK-19` is ⚠️. See [Notebook](Spec2Contract-Notebook) for named tests. |
 | 70% advice differs from documentation | `PB-WATCHDOG-09` (and `-07`, `-08` tier-intent rows) — `⚠️ no test yet` |
 | Modality-name drift (code `text\|image\|reasoning` vs README `text\|image`) | Model-Groups and Spawn schema claims are asserted for the code set; the README drift itself is not a claim |
 | Handoff recovery is quiet | asserted as-is (no timeout/counter is claimed) |

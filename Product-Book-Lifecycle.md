@@ -1,12 +1,12 @@
 # Install, Lifecycle & Compatibility
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 pi-schematic is an extension for Pi, a coding-agent application. This chapter follows the extension from installation through the events that occur while a Pi session runs, then describes how its short-lived state and configuration behave across resumes and branches. It also marks the runtime, routing, and historical boundaries that matter when using an existing setup.
 
 ## 1. Installing the extension and choosing its restart model
 
-Install with Pi's `pi install npm:pi-schematic` command. The baseline package is 0.6.0 and supports Pi 0.84.1+ and Node.js 22.19.0+; it requires Pi's AI, coding-agent, and TUI peers at 0.84.1+, plus `typebox` 1.3.7+. Pi loads `./index.ts`. Its gallery image is `assets/logo-animated.gif`, and static colour and monochrome marks are also shipped.
+Install with Pi's `pi install npm:pi-schematic` command. The package is 0.6.0 and supports Pi 0.99.2+ and Node.js 22.19.0+; it requires Pi's AI, coding-agent, and TUI peers at 0.99.2+, plus `typebox` 1.3.27+. Pi loads `./index.ts`. Its gallery image is `assets/logo-animated.gif`, and static colour and monochrome marks are also shipped.
 
 The documented setup asks an operator who wants handoff to control deliberate restarts to place `{"compaction":{"enabled":false}}` in `~/.pi/agent/settings.json`. Pi's built-in compaction normally summarizes a long session itself. With it disabled, pi-schematic can hand off at a chosen task boundary: it stores the next instruction and preparation context, then starts the successor with a fixed continuation frame. This is a recommendation, not an installation side effect, and it neither configures provider cache lifetime nor preserves a cache across a model or provider change.
 
@@ -46,23 +46,23 @@ Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, reposito
 
 ## Appendix — baseline behaviour rows
 <details>
-<summary><b>PB-LIFE-01 … PB-LIFE-45 — 45 atomic behaviour rows, evidence at 48b5241</b></summary>
+<summary><b>PB-LIFE-01 … PB-LIFE-45 — 45 atomic behaviour rows</b></summary>
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
 | PB-LIFE-01 | Install the extension with `pi install npm:pi-schematic`. | `README.md:18-24` |
-| PB-LIFE-02 | The supported Pi runtime is version 0.84.1 or later. | `README.md:20` |
+| PB-LIFE-02 | The supported Pi runtime is version 0.99.2 or later. | `README.md:20` |
 | PB-LIFE-03 | The supported Node.js runtime is version 22.19.0 or later. | `package.json:14-16` |
 | PB-LIFE-04 | The published package version at this baseline is `0.6.0`. | `package.json:2-3` |
-| PB-LIFE-05 | The package requires peers `@earendil-works/pi-ai`, `@earendil-works/pi-coding-agent`, and `@earendil-works/pi-tui` at `>=0.84.1`. | `package.json:17-20` |
-| PB-LIFE-06 | The package additionally requires peer `typebox` at `>=1.3.7`. | `package.json:17-22` |
+| PB-LIFE-05 | The package requires peers `@earendil-works/pi-ai`, `@earendil-works/pi-coding-agent`, and `@earendil-works/pi-tui` at `>=0.99.2`. | `package.json:18-20` |
+| PB-LIFE-06 | The package additionally requires peer `typebox` at `>=1.3.27`. | `package.json:21` |
 | PB-LIFE-07 | The package declares `./index.ts` as its Pi extension entry point. | `package.json:44-49` |
 | PB-LIFE-08 | The package's Pi gallery image is `assets/logo-animated.gif`. | `package.json:44-49` |
 | PB-LIFE-09 | For handoff to own deliberate restarts, the documented recommendation is `~/.pi/agent/settings.json` containing `{"compaction":{"enabled":false}}`. | `README.md:26-32` |
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-LIFE-10 | Loading the extension registers the `notebook_write`, `notebook_read`, and `notebook_index` tools. | `index.ts:465-472`, `notebook/tools.ts:255-261` |
+| PB-LIFE-10 | Loading the extension registers the `notebook_write`, `notebook_read`, and `notebook_index` tools. | `index.ts:465-472`, `notebook/tools.ts:281-287` |
 | PB-LIFE-11 | Loading the extension registers the `notebook_topic_set` tool. | `index.ts:469-470`, `notebook/topic-tool.ts:8-12` |
 | PB-LIFE-12 | Loading the extension registers the `handoff` tool. | `index.ts:470-471`, `handoff/tool.ts:256-261` |
 | PB-LIFE-13 | Loading the extension registers the `spawn` tool. | `index.ts:471-472`, `spawn/index.ts:659-660` |
@@ -76,7 +76,7 @@ Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, reposito
 | PB-LIFE-18 | `context` supplies one-shot readonly posture reminders and band-throttled context-pressure guidance to the agent. | `index.ts:815-921` |
 | PB-LIFE-19 | `input` checks interactive prompt/skill model selection before expansion; a blocked selection does not run the command. | `index.ts:612-645` |
 | PB-LIFE-20 | `tool_call` blocks write/edit and guards bash while readonly is enabled; it also blocks ordinary model-initiated handoff without the requested bypass. | `index.ts:571-608` |
-| PB-LIFE-21 | `session_start` resets extension state on `/new`, rebuilds notebook pages from the active branch, restores readonly, checks Model Groups configuration, and attempts missing-successor recovery. | `notebook/rehydration.ts:126-134`, `index.ts:924-959` |
+| PB-LIFE-21 | `session_start` resets extension state on `/new`, rebuilds notebook pages from the active branch, restores readonly, checks Model Groups configuration, and attempts missing-successor recovery. | `notebook/rehydration.ts:132-140`, `index.ts:924-959` |
 | PB-LIFE-22 | `session_tree` switches notebook and readonly state to the selected branch, abandons branch-local handoff work, and checks for an undelivered successor. | `index.ts:962-978` |
 | PB-LIFE-23 | `turn_end` refreshes TUI indicators after each turn. | `index.ts:989-992` |
 | PB-LIFE-24 | `agent_end` records valid context usage and cancels a repeatedly ignored eligible requested handoff after the retry limit, notifying the operator. | `watchdog.ts:107-141` |
@@ -85,10 +85,10 @@ Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, reposito
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-LIFE-27 | Notebook, readonly, and handoff state are held together for the loaded session, so the primitives stay mutually consistent within one session. | `index.ts:465-466`, `state.ts:14-18` |
-| PB-LIFE-28 | Notebook page writes append session custom entries, rather than writing an external forever-memory file. | `notebook/store.ts:76-101` |
-| PB-LIFE-29 | `/new` clears notebook pages, active topic, readonly posture, and pending handoff work. | `index.ts:924-934`, `state.ts:217-244` |
-| PB-LIFE-30 | Resume and `/tree` rebuild notebook pages from the active session branch; branches can expose different notebook contents. | `notebook/rehydration.ts:61-111`, `notebook/rehydration.ts:126-134`, `index.ts:962-975` |
+| PB-LIFE-27 | Notebook, readonly, and handoff state are held together for the loaded session, so the primitives stay mutually consistent within one session. | `index.ts:465-466`, `state.ts:14-21` |
+| PB-LIFE-28 | Notebook page writes append session custom entries, rather than writing an external forever-memory file. | `notebook/store.ts:111-168` |
+| PB-LIFE-29 | `/new` clears notebook pages, active topic, readonly posture, and pending handoff work. | `index.ts:924-934`, `state.ts:221-249` |
+| PB-LIFE-30 | Resume and `/tree` rebuild notebook pages from the active session branch; branches can expose different notebook contents. | `notebook/rehydration.ts:63-117`, `notebook/rehydration.ts:132-140`, `index.ts:962-975` |
 | PB-LIFE-31 | Readonly toggles persist as `pi-schematic-readonly` session custom entries; the last entry on the active branch determines restored posture. | `index.ts:495-505`, `readonly-rehydration.ts:13-29` |
 | PB-LIFE-32 | Handoff stores its successor instruction and context on the compaction entry so resume or `/tree` can retry delivery only when no subsequent user turn or owned delivered successor proves it unnecessary. | `handoff/compact.ts:31-43`, `handoff/recovery.ts:113-140` |
 | PB-LIFE-33 | Global Model Groups configuration lives at `~/.pi/agent/pi-schematic/model-groups.json`. | `model-groups/store.ts:19` |
@@ -104,8 +104,8 @@ Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, reposito
 | PB-LIFE-40 | Delegated children cannot call `spawn` or `handoff` themselves. | `spawn/index.ts:138-160`, `spawn/index.ts:450-461` |
 | PB-LIFE-41 | Parent-only transient provider credentials or in-memory model-catalog edits may not be available to the child-owned runtime. | `README.md:147`, `spawn/index.ts:485-491` |
 | PB-LIFE-42 | A model/provider switch starts a different provider cache; switching is not cache preservation. | `README.md:150` |
-| PB-LIFE-43 | Old `pi-agenticoding` sessions and configuration files are not migrated. | `CHANGELOG.md:18`, `model-groups/store.ts:19` |
-| PB-LIFE-44 | Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. | `CHANGELOG.md:10-18`, `package.json:2-3` |
+| PB-LIFE-43 | Old `pi-agenticoding` sessions and configuration files are not migrated. | `CHANGELOG.md:22`, `model-groups/store.ts:19` |
+| PB-LIFE-44 | Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. | `CHANGELOG.md:14-22`, `package.json:2-3` |
 | PB-LIFE-45 | Renamed session custom-entry and TUI keys use the `pi-schematic-*` prefix. | `index.ts:244`, `tui.ts:15-30` |
 
 </details>

@@ -1,6 +1,6 @@
 # Model Groups — Roles Independent of Providers
 
-> **Part of the [Product Book](Product-Book).** Baseline of observable product behaviour at `pi-schematic` @ `48b5241` (`main`, 2026-09-28).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
 
 A **Model Group** is a named delegation role. Its members are provider/model references that can be swapped without changing the workflow that names the role. Keeping the role separate from its members lets a saved prompt or a `spawn` call ask for "the review role" while the operator decides, in one place, which models fill it. A group also advertises the capabilities its members offer, so a delegated task can require what it needs and fail early when the role cannot supply it. This chapter covers how groups are named, stored, edited, and routed.
 
@@ -45,7 +45,7 @@ Selection is per call: there is no weighting, no-repeat exclusion, health-based 
 Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 
 <details>
-<summary><b>PB-GROUPS-01 … PB-GROUPS-44 — 44 atomic behaviour rows, evidence at 48b5241</b></summary>
+<summary><b>PB-GROUPS-01 … PB-GROUPS-44 — 44 atomic behaviour rows</b></summary>
 
 ### 1. Names, scopes, and persistence
 | ID | Behaviour | Evidence |
