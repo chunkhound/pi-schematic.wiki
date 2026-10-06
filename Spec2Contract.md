@@ -1,5 +1,5 @@
 <!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
-# spec-to-contracts — product-book ↔ contracts junction (pi-schematic, v1, applied 2026-09-30)
+# spec-to-contracts — product-book ↔ contracts junction (pi-schematic, v1)
 
 This is the **canonical junction between two spaces** — not a second product specification.
 **Left space:** the published [Product Book](Product-Book) claims, referenced by stable claim ID
@@ -13,9 +13,9 @@ carries only stable claim IDs and contains no status markers. A materialized tes
 for its pair; this junction is the sole coverage record.
 
 **Materialization rule.** Every fixture in the registry is a test that **already exists** in the
-repository at baseline `48b5241`, with Notebook contract/test updates verified at merged `238d5d9` (PR #43). This junction adds, plans, modifies and removes **no test**; it
-only records which existing test represents which book claim. No implementation or new coverage is
-claimed here.
+repository. The evidence baselines are `48b5241` generally and `238d5d9` for Notebook's size
+contract. This junction records which existing test represents which book claim; it does not add,
+plan, modify or remove tests. No implementation or new coverage is claimed here.
 
 **Allocation ledger.** Ledger head = **T48** (`tests/typecheck/`, the compile-only contract).
 Fixture IDs are allocated sequentially in registry reading order, are never renumbered or reused,
@@ -31,20 +31,12 @@ claim status is derived from all of its rows (any `⚠️` row ⇒ `⚠️`; els
 `✅`). Adding an aspect never invents a product promise; uncovered surfaces are marked, never
 silently dropped.
 
-**Provenance.** Book: wiki `chunkhound/pi-schematic`, `Product-Book` + 9 chapter pages at commit
-`d999fbe`. Code/tests: `pi-schematic` @ `48b5241` (`main`, 2026-09-28, v0.6.0). This is the
-pi-schematic analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
-Notebook is updated from wiki junction `c3b4c44` to code/tests `238d5d9`, after intervening
-`0ac9fd6` (PR #60). Other area baselines and coverage are unchanged; this is not a whole-book
-rebaseline. New notebook claims -46…-49 use existing T08/T37; fixture ledger remains T48.
-
-**Wiki revision provenance (incremental updates).** Every touched area/cover page starts with a
-greppable marker `<!-- wiki-provenance: code=<sha> wiki-parent=<sha> -->`. `code` is the
-`pi-schematic` revision the page reflects; `wiki-parent` is the wiki commit the content was
-authored **from**. To update a page incrementally, `git -C <wiki> diff <wiki-parent>..HEAD --
-<page>` shows exactly what changed since it was last authored; after committing, set the new
-marker's `wiki-parent` to `git rev-parse HEAD`. Pages never carry their own commit SHA (a commit
-cannot reference itself), so the current authored revision is the child of `wiki-parent`.
+**Evidence baselines.** The general book-claim baseline is wiki `chunkhound/pi-schematic`,
+`Product-Book` + 9 chapter pages at `d999fbe`. Code/tests use `pi-schematic` @ `48b5241`
+(`main`, 2026-09-28, v0.6.0), or `238d5d9` for Notebook's size contract. Unprefixed Notebook
+citations use the general code baseline. Notebook claims -46…-49 use T08/T37; the fixture
+ledger head is T48. This is the pi-schematic analogue of the reference junction
+`grzegorznowak/pi-cure-light-census#3`.
 
 ## Page tree
 
@@ -182,8 +174,9 @@ junction rows.
 - **Cross-area citations are allowed.** A fixture may be cited by more than one area page when it
   genuinely seals claims in both (e.g. `state-invariants` T37 serves Notebook, Handoff, Spawn and
   Lifecycle).
-- **Conservative statuses.** When a title implied coverage but the body did not assert the exact
-  claim, the row was downgraded (`◐`) or marked `⚠️`. "Asserted" never means "passing".
+- **Conservative statuses.** A test title alone does not establish coverage: the body must assert
+  the exact claim. Partial assertions are `◐`; unrepresented claims are `⚠️`. "Asserted" never
+  means "passing".
 
 ### Book caveats and their junction status
 
@@ -191,8 +184,8 @@ The book's *Honest caveats* section is deliberately reflected rather than smooth
 
 | Book caveat | Junction rows |
 |---|---|
-| Notebook clipping reported/rejected; index remains undecorated, no aggregate cap | At `238d5d9`, `PB-NOTEBOOK-14/-15/-16/-17/-18/-46…-49` are ✅ for shipped semantics, not the abandoned index-marker idea. `PB-NOTEBOOK-19` remains ⚠️. See [Notebook](Spec2Contract-Notebook) for named tests. |
-| 70% advice drifted from documentation | `PB-WATCHDOG-09` (and `-07`, `-08` tier-intent rows) — `⚠️ no test yet` |
+| Notebook clipping reported/rejected; index remains undecorated, no aggregate cap | At `238d5d9`, `PB-NOTEBOOK-14/-15/-16/-17/-18/-46…-49` are ✅ for the documented semantics, including undecorated index/plain previews. `PB-NOTEBOOK-19` is ⚠️. See [Notebook](Spec2Contract-Notebook) for named tests. |
+| 70% advice differs from documentation | `PB-WATCHDOG-09` (and `-07`, `-08` tier-intent rows) — `⚠️ no test yet` |
 | Modality-name drift (code `text\|image\|reasoning` vs README `text\|image`) | Model-Groups and Spawn schema claims are asserted for the code set; the README drift itself is not a claim |
 | Handoff recovery is quiet | asserted as-is (no timeout/counter is claimed) |
 | `console.warn` diagnostics exception | internal path; no book claim (not a junction row) |

@@ -1,9 +1,9 @@
 <!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # Notebook — Short-Lived Shared Memory
 
-> **Part of the [Product Book](Product-Book).** Notebook size contract updated to merged `238d5d9` (PR #43), following `48b5241` → `0ac9fd6` (PR #60) → `238d5d9`; authored from wiki `c3b4c44`. Other behaviour retains the `48b5241` baseline; this is not a whole-book rebaseline.
+> **Part of the [Product Book](Product-Book).** Evidence revisions are defined in the appendix: `238d5d9` for size-contract rows and `48b5241` for unprefixed citations.
 
-The notebook is `pi-schematic`'s shared, deliberately short-lived memory. It gives the agent a small set of named Markdown pages it can write, read, and list while working, so that decisions and other hard-won knowledge survive deliberate context cuts *inside one task*. It is not a long-lived memory product: pages belong to the current work stream and disappear with it. The implementation-level [`docs/notebook.md`](https://github.com/chunkhound/pi-schematic/blob/docs/notebook-product-book/docs/notebook.md) inventory (`NB-*` IDs) is on an unmerged branch and predates this contract; its clipping claims need a separate refresh.
+The notebook is `pi-schematic`'s shared, deliberately short-lived memory. It gives the agent a small set of named Markdown pages it can write, read, and list while working, so that decisions and other hard-won knowledge survive deliberate context cuts *inside one task*. It is not a long-lived memory product: pages belong to the current work stream and disappear with it. The implementation-level [`docs/notebook.md`](https://github.com/chunkhound/pi-schematic/blob/docs/notebook-product-book/docs/notebook.md) inventory (`NB-*` IDs) has not been refreshed for the size contract documented here; its clipping claims need a separate refresh.
 
 ## 1. Pages, topics, and why the notebook is short-lived
 
@@ -13,7 +13,7 @@ A notebook is a set of agent-named pages, where each name maps to one Markdown b
 
 The agent writes with `notebook_write`, which requires a string `name` and a string `content`. Names are kebab-case by preference, described as stable, subject-oriented identifiers. Writing to a name that already exists replaces its whole body, so a same-name write is a refinement rather than an append or merge — this is how a page is expected to evolve as understanding improves. Writes are serialized, so competing same-name writes take effect in completion order. A successful write reports `Saved notebook page "<name>".` and includes the current page list, letting the agent confirm what now exists.
 
-Content is still head-truncated at the first of 2,000 lines or 50 KiB (51,200 bytes), keeping the beginning and dropping the tail. Final result and `onUpdate` text add `TRUNCATED by lines|bytes: kept N of M lines (X of Y bytes); tail dropped. Split this page into smaller pages.` Their `details` carry an ephemeral `truncation` report and `clipped` boolean; complete writes carry `null` and `false`.
+Content is head-truncated at the first of 2,000 lines or 50 KiB (51,200 bytes), keeping the beginning and dropping the tail. Final result and `onUpdate` text add `TRUNCATED by lines|bytes: kept N of M lines (X of Y bytes); tail dropped. Split this page into smaller pages.` Their `details` carry an ephemeral `truncation` report and `clipped` boolean; complete writes carry `null` and `false`.
 
 A truncated write retaining zero bytes is rejected before page, flag, epoch or session-entry mutation. An oversized first line reports `first line exceeds 50 KiB (51200 bytes)`; a blank first line followed by an oversized line reports `the first non-empty line exceeds 50 KiB (51200 bytes), so truncation would retain no content`. Both errors name the rejected page and advise shorter lines or smaller pages. An intentionally empty, untruncated write remains valid. No page-count cap or accumulated-size warning is exposed. Write tool and content-parameter descriptions explain caps, head retention, reporting and empty-head rejection; cap wording derives from applied host constants.
 
@@ -21,7 +21,7 @@ A truncated write retaining zero bytes is rejected before page, flag, epoch or s
 
 Reading is symmetric and cheap. `notebook_read` requires a page `name` and returns its full stored body between `--- <name> ---` delimiters. A flagged page appends `Notice: This page was clipped at write time; its stored body is incomplete.` and sets `details.clipped` to `true`; complete pages omit the notice and expose `false`. The read description documents the notice. Reading a missing page does not throw; it reports `Notebook page "<name>" not found.` and returns the current page list. `notebook_index` takes no parameters and lists pages alphabetically as a name plus a first-line preview, or shows `(empty)`. A preview is the page's first line capped at 80 characters; a longer line shows 77 characters followed by `...`. The index therefore carries names and one line each, never bodies.
 
-Because a preview is a display limit, not a completeness check, clipped and complete pages can still look identical in the index. No marker was added to plain previews, index, or system-prompt/spawn listings. The read notice is deliberately model-visible: only the `[truncated]` badge is human-only, not all clipping information. A stale or reset child attempting notebook access receives `Spawn invalidated by reset.` rather than silently reading stale pages.
+Because a preview is a display limit, not a completeness check, clipped and complete pages can still look identical in the index. Plain previews, index, and system-prompt/spawn listings carry no clipping marker. The read notice is deliberately model-visible: only the `[truncated]` badge is human-only, not all clipping information. A stale or reset child attempting notebook access receives `Spawn invalidated by reset.` rather than silently reading stale pages.
 
 ## 4. The active topic and what the operator sees
 
@@ -29,13 +29,13 @@ A topic names the current semantic frame — the subject the work stream is abou
 
 A topic is not agent-replaceable. `notebook_topic_set` cannot change an existing topic; it directs the agent to hand off instead, and a human-set topic is authoritative — the tool's rejection explicitly says it cannot override one. The operator's own entry points are the commands. `/notebook <topic>` sets a human-sourced topic, and when it changes an existing topic the UI warns that this is a likely task boundary and recommends handoff before continuing. `/notebook` without an argument opens a UI page selector when a UI is available; selecting a page shows at most its first 500 characters, followed by `...` when clipped.
 
-The status bar keeps this state visible: `🧭 <topic>` when a topic is set, dim `🧭 -` when none is, and `📒 N` for the page count, or dim `📒 0` when empty so notebook availability stays discoverable. A successful handoff clears the active topic, requiring the next context to establish a fresh semantic frame. The selector now appends a human-only ` [truncated]` suffix to clipped page previews (or `[truncated]` for an empty preview), distinguishing write-time loss from the 500-character display limit. Custom write/read tool renderers remain unchanged; result-text reports and notices do not imply badges or reports in those renderers.
+The status bar keeps this state visible: `🧭 <topic>` when a topic is set, dim `🧭 -` when none is, and `📒 N` for the page count, or dim `📒 0` when empty so notebook availability stays discoverable. A successful handoff clears the active topic, requiring the next context to establish a fresh semantic frame. The selector appends a human-only ` [truncated]` suffix to clipped page previews (or `[truncated]` for an empty preview), distinguishing write-time loss from the 500-character display limit. Custom write/read tool renderers have no clipping badges; the reports and notices described here are result text.
 
 ## 5. Continuity across branches and handoff pruning
 
 Pages survive handoff and resume within the same work stream because they are stored in session custom entries. Page content is stored durably with its committed generation, so a resume reconstructs the newest committed version rather than an abandoned one. Committing a generation makes the current page set visible, and a newer committed generation supersedes earlier ones. On session start and on session-tree navigation, the visible notebook is reconstructed from the active branch: reconstruction scans page entries newest-to-oldest and retains only pages in the committed generation. Navigating to another branch therefore shows that branch's pages without cross-contamination, and returning to an earlier branch restores its state.
 
-Optional `clipped?: boolean` metadata extends existing v1 page entries without a version bump, follows reconstruction and discard survivors, clears on complete overwrite, and remains unchanged on rejection. Legacy absent flags mean no recorded clipping, not proven completeness. Retained/submitted quantities are not persisted.
+Page entries use v1 with optional `clipped?: boolean` metadata. The flag follows reconstruction and discard survivors, clears on complete overwrite, and remains unchanged on rejection. Legacy absent flags mean no recorded clipping, not proven completeness. Retained/submitted quantities are not persisted.
 
 Handoff is also the moment for pruning. The handoff tool accepts optional `discardPages` page names to remove stale pages, since a page that has drifted is worse than a missing one. Requested discards are staged and become visible only after successful handoff compaction — a transactional step, so a failed handoff does not quietly lose pages. If a discard cannot be committed after compaction, all pages are retained and the handoff completion reports a warning.
 
@@ -46,11 +46,11 @@ The notebook is shared machinery, not a single-context scratchpad. Every agent s
 ## Appendix — baseline behaviour rows
 
 <details>
-<summary><b>PB-NOTEBOOK-01 … 49 — 49 atomic behaviour rows; size-contract update at 238d5d9</b></summary>
+<summary><b>PB-NOTEBOOK-01 … 49 — 49 atomic behaviour rows</b></summary>
 
-Evidence prefixed `238d5d9:` cites the merge. Unprefixed citations retain historical `48b5241` anchors for unchanged claims, including KEEP rows -16 and -19. Read line numbers at the stated revision. The linked `NB-*` inventory above has not been refreshed.
+Evidence prefixed `238d5d9:` documents size-contract rows at that revision. Unprefixed citations document `48b5241`, including rows -16 and -19. Read line numbers at the stated revision. The linked `NB-*` inventory above has not been refreshed.
 
-**Proposal provenance:** the original #42 index-marker idea did not ship. The revised issue already makes -14/-15 KEEP and requests the durable flag, read notice and human-only badge instead. Merged code also rejects blank-first-line zero-content truncation. Selector badges shipped; custom tool-renderer badges did not.
+**Clipping visibility:** -14/-15 describe index/plain previews with no clipping marker. Clipping is recorded by a durable flag and surfaced through a read notice and human-only selector badge; custom write/read tool renderers have no clipping badges. Blank-first-line truncation that would retain zero content is rejected.
 
 ### 1. Page model and writing
 
@@ -122,7 +122,7 @@ Evidence prefixed `238d5d9:` cites the merge. Unprefixed citations retain histor
 | PB-NOTEBOOK-44 | Selecting a page in the `/notebook` overlay shows at most its first 500 characters, followed by `...` when clipped. | `index.ts:696-715` |
 | PB-NOTEBOOK-45 | The status bar shows `📒 N` pages, or dim `📒 0` when empty so notebook availability remains discoverable. | `tui.ts:49-57` |
 
-### 6. Write-size contract additions (PR #43)
+### 6. Write-size reporting and clipping visibility
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
