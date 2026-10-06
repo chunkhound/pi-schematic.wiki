@@ -1,3 +1,4 @@
+<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # spec-to-contracts — product-book ↔ contracts junction (pi-schematic, v1, applied 2026-09-30)
 
 This is the **canonical junction between two spaces** — not a second product specification.
@@ -12,7 +13,7 @@ carries only stable claim IDs and contains no status markers. A materialized tes
 for its pair; this junction is the sole coverage record.
 
 **Materialization rule.** Every fixture in the registry is a test that **already exists** in the
-repository at baseline `48b5241`. This junction adds, plans, modifies and removes **no test**; it
+repository at baseline `48b5241`, with Notebook contract/test updates verified at merged `238d5d9` (PR #43). This junction adds, plans, modifies and removes **no test**; it
 only records which existing test represents which book claim. No implementation or new coverage is
 claimed here.
 
@@ -33,13 +34,24 @@ silently dropped.
 **Provenance.** Book: wiki `chunkhound/pi-schematic`, `Product-Book` + 9 chapter pages at commit
 `d999fbe`. Code/tests: `pi-schematic` @ `48b5241` (`main`, 2026-09-28, v0.6.0). This is the
 pi-schematic analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
+Notebook is updated from wiki junction `c3b4c44` to code/tests `238d5d9`, after intervening
+`0ac9fd6` (PR #60). Other area baselines and coverage are unchanged; this is not a whole-book
+rebaseline. New notebook claims -46…-49 use existing T08/T37; fixture ledger remains T48.
+
+**Wiki revision provenance (incremental updates).** Every touched area/cover page starts with a
+greppable marker `<!-- wiki-provenance: code=<sha> wiki-parent=<sha> -->`. `code` is the
+`pi-schematic` revision the page reflects; `wiki-parent` is the wiki commit the content was
+authored **from**. To update a page incrementally, `git -C <wiki> diff <wiki-parent>..HEAD --
+<page>` shows exactly what changed since it was last authored; after committing, set the new
+marker's `wiki-parent` to `git rev-parse HEAD`. Pages never carry their own commit SHA (a commit
+cannot reference itself), so the current authored revision is the child of `wiki-parent`.
 
 ## Page tree
 
 | Area page | Book chapter | Left-space prefix | Claims |
 |---|---|---|---|
 | [Spec2Contract-Spawn](Spec2Contract-Spawn) | [Product-Book-Spawn](Product-Book-Spawn) | `PB-SPAWN-nn` | 45 |
-| [Spec2Contract-Notebook](Spec2Contract-Notebook) | [Product-Book-Notebook](Product-Book-Notebook) | `PB-NOTEBOOK-nn` | 45 |
+| [Spec2Contract-Notebook](Spec2Contract-Notebook) | [Product-Book-Notebook](Product-Book-Notebook) | `PB-NOTEBOOK-nn` | 49 |
 | [Spec2Contract-Handoff](Spec2Contract-Handoff) | [Product-Book-Handoff](Product-Book-Handoff) | `PB-HANDOFF-nn` | 46 |
 | [Spec2Contract-Model-Groups](Spec2Contract-Model-Groups) | [Product-Book-Model-Groups](Product-Book-Model-Groups) | `PB-GROUPS-nn` | 44 |
 | [Spec2Contract-Readonly](Spec2Contract-Readonly) | [Product-Book-Readonly](Product-Book-Readonly) | `PB-READONLY-nn` | 45 |
@@ -63,7 +75,7 @@ to a row here. `State` values as in the reference: `materialized` (test on disk)
 | T05 | spawn works after handoff-first module initialization | Spawn/Lifecycle | `tests/unit/spawn-after-handoff.test.ts` | materialized |
 | T06 | real child session end-to-end (thinking, abort, reset, stats, notebooks) | Spawn | `tests/unit/spawn-runtime-compatibility.test.ts` | materialized |
 | T07 | abortChildSession promise identity/dedup/throw handling | Spawn | `tests/unit/abort-child-session.test.ts` | materialized |
-| T08 | notebook rehydration, tools, overlay, write lock, discard/epoch | Notebook | `tests/unit/notebook.test.ts` | materialized |
+| T08 | notebook rehydration, tools, overlay, write lock, discard/epoch, write-size report/rejection/flag/notice | Notebook | `tests/unit/notebook.test.ts` | materialized |
 | T09 | notebook topic lifecycle and human-authority rules | Notebook | `tests/unit/topic.test.ts` | materialized |
 | T10 | CONTEXT_PRIMER and before_agent_start notebook/topic guidance | Notebook/Lifecycle | `tests/unit/system-prompt.test.ts` | materialized |
 | T11 | /handoff command, cut/deliver verbatim, discard, retry, eligibility, frame | Handoff | `tests/unit/handoff.test.ts` | materialized |
@@ -92,7 +104,7 @@ to a row here. `State` values as in the reference: `materialized` (test on disk)
 | T34 | Phase-2 latest-Pi compatibility lane assertions | Lifecycle | `tests/unit/dependency-graph-assertions.test.ts` | materialized |
 | T35 | handoff-before-spawn module evaluation order | Lifecycle | `tests/unit/module-evaluation-order.test.ts` | materialized |
 | T36 | runtime singleton swap/restore, write-lock serialization | Lifecycle | `tests/unit/runtime-singletons.test.ts` | materialized |
-| T37 | state invariants (topic, child epoch, reset, properties) | Lifecycle/Notebook | `tests/unit/state-invariants.test.ts` | materialized |
+| T37 | state invariants (topic, child epoch, reset, properties, clipped-page containment) | Lifecycle/Notebook | `tests/unit/state-invariants.test.ts` | materialized |
 | T38 | register-loader path resolution and error surfacing | Lifecycle | `tests/unit/register-loader.test.ts` | materialized |
 | T39 | resolveRealPath symlink/temp behaviour | Lifecycle | `tests/unit/resolve-path.test.ts` | materialized |
 | T40 | pi.image / README brand asset consistency | Lifecycle | `tests/unit/brand-assets.test.ts` | materialized |
@@ -115,7 +127,7 @@ intentional joins.
 | Area | Book chapter | Claims | Junction rows | ✅ rows | ◐ rows | ⚠️ rows | Claim-level ✅ / ◐ / ⚠️ |
 |---|---|---|---:|---:|---:|---:|---|
 | [Spawn](Spec2Contract-Spawn) | [Product-Book-Spawn](Product-Book-Spawn) | 45 | 49 | 41 | 7 | 1 | 37 / 7 / 1 |
-| [Notebook](Spec2Contract-Notebook) | [Product-Book-Notebook](Product-Book-Notebook) | 45 | 48 | 31 | 13 | 4 | 28 / 13 / 4 |
+| [Notebook](Spec2Contract-Notebook) | [Product-Book-Notebook](Product-Book-Notebook) | 49 | 52 | 40 | 11 | 1 | 37 / 11 / 1 |
 | [Handoff](Spec2Contract-Handoff) | [Product-Book-Handoff](Product-Book-Handoff) | 46 | 49 | 42 | 4 | 3 | 39 / 4 / 3 |
 | [Model-Groups](Spec2Contract-Model-Groups) | [Product-Book-Model-Groups](Product-Book-Model-Groups) | 44 | 47 | 43 | 4 | 0 | 40 / 4 / 0 |
 | [Readonly](Spec2Contract-Readonly) | [Product-Book-Readonly](Product-Book-Readonly) | 45 | 49 | 43 | 2 | 4 | 39 / 2 / 4 |
@@ -123,10 +135,10 @@ intentional joins.
 | [TUI](Spec2Contract-TUI) | [Product-Book-TUI](Product-Book-TUI) | 45 | 46 | 29 | 13 | 4 | 28 / 13 / 4 |
 | [Watchdog](Spec2Contract-Watchdog) | [Product-Book-Watchdog](Product-Book-Watchdog) | 45 | 46 | 23 | 17 | 6 | 22 / 17 / 6 |
 | [Lifecycle](Spec2Contract-Lifecycle) | [Product-Book-Lifecycle](Product-Book-Lifecycle) | 45 | 68 | 58 | 1 | 9 | 35 / 1 / 9 |
-| **Total** | — | **399** | **444** | **343** | **63** | **38** | **298 / 63 / 38** |
-**Derived claim-level total:** 399 claims = **298 ✅ / 63 ◐ / 38 ⚠️**. The `⚠️` count is inflated by
+| **Total** | — | **403** | **448** | **352** | **61** | **35** | **307 / 61 / 35** |
+**Derived claim-level total:** 403 claims = **307 ✅ / 61 ◐ / 35 ⚠️**. The `⚠️` count is inflated by
 the derive rule (any unrepresented aspect marks the whole claim); most such claims also have
-`✅` aspects. Per-row totals are 444 rows = **343 ✅ / 63 ◐ / 38 ⚠️**.
+`✅` aspects. Per-row totals are 448 rows = **352 ✅ / 61 ◐ / 35 ⚠️**.
 
 ## Registered fixtures with no book-claim destination
 
@@ -179,7 +191,7 @@ The book's *Honest caveats* section is deliberately reflected rather than smooth
 
 | Book caveat | Junction rows |
 |---|---|
-| Notebook clipping is silent (tail drop, empty oversized first line, 80-char preview) | `PB-NOTEBOOK-15`, `PB-NOTEBOOK-17`, `PB-NOTEBOOK-18`, `PB-NOTEBOOK-19` — all `⚠️ no test yet` |
+| Notebook clipping reported/rejected; index remains undecorated, no aggregate cap | At `238d5d9`, `PB-NOTEBOOK-14/-15/-16/-17/-18/-46…-49` are ✅ for shipped semantics, not the abandoned index-marker idea. `PB-NOTEBOOK-19` remains ⚠️. See [Notebook](Spec2Contract-Notebook) for named tests. |
 | 70% advice drifted from documentation | `PB-WATCHDOG-09` (and `-07`, `-08` tier-intent rows) — `⚠️ no test yet` |
 | Modality-name drift (code `text\|image\|reasoning` vs README `text\|image`) | Model-Groups and Spawn schema claims are asserted for the code set; the README drift itself is not a claim |
 | Handoff recovery is quiet | asserted as-is (no timeout/counter is claimed) |

@@ -1,11 +1,16 @@
+<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # Spec-to-contracts — Notebook (book ↔ in-tests contracts)
 
-This page maps the Product Book **Notebook** area (left-space IDs `PB-NOTEBOOK-01`…`-45`,
-45 rows) onto the existing test fixtures. The contracts are carried mainly by the Notebook
+This page maps the Product Book **Notebook** area (left-space IDs `PB-NOTEBOOK-01`…`-49`,
+49 rows) onto the existing test fixtures. The contracts are carried mainly by the Notebook
 fixture family **T08** (`notebook.test.ts`), **T09** (`topic.test.ts`), and **T10**
 (`system-prompt.test.ts`), with sealing cross-references from **T11/T37/T44/T47** and the
 spawn family **T01/T06**. Junction rows below cite the named test case(s) that carry each
 assertion; split rows for a single claim are labelled by aspect in Notes.
+
+**Provenance:** size-contract claims/tests checked at merged `238d5d9` (PR #43); other mappings retain `48b5241`. This was authored from wiki revision `c3b4c44` (see the [provenance convention](Spec2Contract)). T08 is `tests/unit/notebook.test.ts`; T37 is `tests/unit/state-invariants.test.ts`. No new fixture ID is needed.
+
+**KEEP is not a coverage status.** -14/-15 retain their original index/preview semantics (no clipping marker). They gain coverage of those unchanged semantics from actual merged regression tests, not from an unshipped marker. Unlike the revised issue's predicted ⚠️ for -15, that test now exists. The original marker proposal was replaced by the read notice, durable flag and selector badge; tool-renderer badges did not ship.
 
 ## Junction rows
 
@@ -18,19 +23,19 @@ assertion; split rows for a single claim are labelled by aspect in Notes.
 | PB-NOTEBOOK-04 | `notebook_write` describes kebab-case / stable subject-oriented names | T08 | ◐ partly asserted | T08 "notebook tool definitions include prompt hints…" asserts guidelines `/subject-oriented pages/i`; the "kebab-case" wording in the `name` param description is not asserted. |
 | PB-NOTEBOOK-05 | Same-name write replaces whole body (refinement, not append/merge) | T08, T47 | ✅ asserted | T08 "saveNotebookPage serializes concurrent writes and preserves completion order" (`entry-a` → "second"), "session_tree…" (`a-v2`); T47 "notebook_write overwrites existing page" (v2 present, v1 absent). |
 | PB-NOTEBOOK-06 | Writes serialized; same-name writes land in completion order | T08 | ✅ asserted | T08 "saveNotebookPage serializes concurrent writes and preserves completion order", "saveNotebookPage keeps write order across runtime singleton swaps". |
-| PB-NOTEBOOK-07 | Success reports `Saved notebook page "<name>".` + current page list | T47, T08 | ✅ asserted | Phrase asserted by T47 "notebook write/read round-trip" (`OK:Saved notebook page`); page-list formatting asserted via T08 read/index result texts. |
+| PB-NOTEBOOK-07 | Success + page list; clipped writes add report and split advice | T08, T47 | ✅ asserted | T08 "complete writes preserve their text list and existing detail fields", "write final and update text report clipping without a badge", "write final and update text report byte clipping" (`notebook.test.ts:1098-1129,1448-1468` at `238d5d9`); T47 "notebook write/read round-trip". |
 | PB-NOTEBOOK-08 | Doctrine: re-derivable code facts are discardable cache material | T10, T11 | ✅ asserted | T10 CONTEXT_PRIMER test asserts rules `/discard pages holding only recoverable code facts/i`; T11 "handoff tool metadata and schema describe the prompt contract" asserts `/reusable knowledge/i`. |
 | PB-NOTEBOOK-09 | Doctrine: keep/refresh non-recoverable guidance, design, scope, working memory | T10 | ✅ asserted | T10 CONTEXT_PRIMER test asserts rules `/non-recoverable knowledge/i` and `/current state, blockers, and next steps/i`. |
 | PB-NOTEBOOK-10 | `notebook_read` requires string page `name` | T08 | ◐ partly asserted | T08 reads with `{name}`; required-schema (missing `name` rejected) not checked. |
-| PB-NOTEBOOK-11 | Existing page returns full body between `--- <name> ---` delimiters | T08, T47 | ✅ asserted | T08 "notebook tools add/get/list…" (`--- entry-a ---`, body); T47 "notebook write/read round-trip" (`OK:--- my-page ---`). |
+| PB-NOTEBOOK-11 | Existing page returns stored body envelope, plus notice if clipped | T08, T47 | ✅ asserted | T08 "complete reads preserve their body envelope and existing detail fields" and "read appends a generic notice only for a flagged page" (`notebook.test.ts:1131-1148,1470-1481`); T47 "notebook write/read round-trip". |
 | PB-NOTEBOOK-12 | Missing page does not throw; `Notebook page "<name>" not found.` + page list | T08 | ✅ asserted | T08 "notebook_read reports not found with current page names" (`found:false`, default message, page list). |
 | PB-NOTEBOOK-13 | `notebook_index` takes no parameters | T08 | ✅ asserted | T08 invokes `notebookIndex.execute("3", {}, …)` and asserts result; no-arg invocation is the claim. Schema rejection of extra params not tested. |
-| PB-NOTEBOOK-14 | `notebook_index` lists name + first-line preview, or `(empty)` | T08 | ✅ asserted | T08 "notebook tools add/get/list…" (`entry-a: first line`), "notebook tools show empty-state placeholders" (`Notebook Pages:\n(empty)`). |
-| PB-NOTEBOOK-14 | `notebook_index` order is alphabetical | T08 | ◐ partly asserted | aspect: ordering. Observed index orders are insertion order; alphabetical sort is asserted only for the `/notebook` overlay ("/notebook overlay sorts entries consistently"), not for `notebook_index`/`getPageNames`. |
-| PB-NOTEBOOK-15 | Preview = first line, capped 80 chars → 77 + `...` | — | ⚠️ no test yet | No test uses a first line >80 chars; would need to assert `formatPagePreview` clips to 77 + "..." and leaves ≤80 unchanged. |
-| PB-NOTEBOOK-16 | Write head-truncates at first of 2,000 lines / 50 KiB, keeps beginning | T08 | ◐ partly asserted | T08 "saveNotebookPage truncates oversized content before persisting" asserts size shrink + `/^first line/m`; exact 2,000-line and 50 KiB thresholds are not asserted. |
-| PB-NOTEBOOK-17 | Truncation is silent (result carries no clip notice) | — | ⚠️ no test yet | Would need an oversized-page write and an assertion that the success result text contains no truncation/clip marker. |
-| PB-NOTEBOOK-18 | First line >50 KiB ⇒ empty persisted body, still reports success | — | ⚠️ no test yet | Would need a no-newline >50 KiB content write; assert persisted body `""` and a `Saved notebook page` success result. |
+| PB-NOTEBOOK-14 | `notebook_index` lists name + first-line preview, or `(empty)` | T08 | ✅ asserted | Unchanged contract, no marker: "notebook tools add/get/list return stable contract details", "notebook tools show empty-state placeholders", and "model listing surfaces remain free of clipping decorations" (`notebook.test.ts:1483-1518`). |
+| PB-NOTEBOOK-14 | `notebook_index` order is alphabetical | T08 | ✅ asserted | aspect: ordering. "plain page list and index preserve previews and alphabetical order" (`notebook.test.ts:1402-1413`) inserts zeta before alpha and asserts sorted output. |
+| PB-NOTEBOOK-15 | Preview = first line, capped 80 chars → 77 + `...` | T08 | ✅ asserted | Unchanged contract, not an index-marker promise. "plain preview preserves the 80-character boundary" (`notebook.test.ts:1397-1400`) asserts exact 80/81-char boundaries and excludes the second line. |
+| PB-NOTEBOOK-16 | Write head-truncates at first of 2,000 lines / 50 KiB, keeps beginning | T08 | ✅ asserted | "line overflow retains exactly 2000 whole lines", "byte overflow preserves the first whole line in ASCII and UTF-8", "complete and empty bodies remain accepted at the existing caps" (`notebook.test.ts:1415-1446`); exact byte-cap fixtures at `:41-42`. Caps unchanged. |
+| PB-NOTEBOOK-17 | Final/onUpdate text reports tail loss, amounts and split advice; details expose report/flag | T08 | ✅ asserted | "line overflow returns exact head and line report", "byte overflow retains whole lines and reports bytes (ASCII + UTF-8)", "write final and update text report clipping without a badge", "write final and update text report byte clipping" (`notebook.test.ts:1073-1129`). Complete-write null/false: "complete write exposes null truncation and false clipped" (`:1056-1071`). These are result-text assertions, not custom-renderer tests. |
+| PB-NOTEBOOK-18 | Zero-content truncation rejected before mutation; prior state preserved; empty complete write valid | T08 | ✅ asserted | "oversized first line rejects a new page without side effects", "rejected overwrite preserves prior body and clipped flag", "blank first line plus oversized line rejects and preserves prior page state" (`notebook.test.ts:1150-1262`) assert distinct errors and preservation, no updates/UI changes, and valid empty overwrite. |
 | PB-NOTEBOOK-19 | No page-count cap and no accumulated-page-size warning | — | ⚠️ no test yet | Would need many/large writes and an assertion that no cap warning/notification is emitted and all pages are retained. |
 | PB-NOTEBOOK-20 | `notebook_topic_set` requires string `topic` | T09 | ◐ partly asserted | T09 passes `{topic}`; required-schema (missing `topic` rejected) not checked. |
 | PB-NOTEBOOK-21 | Topic normalized: trim, lowercase, non-alnum→`-`, trim edge dashes, 80-char cap | T09 | ◐ partly asserted | T09 "topic helpers manage the active notebook topic lifecycle" asserts trim + lowercase ("OAuth"→"oauth"); dash substitution, edge-dash trim, and 80-char limit untested. |
@@ -59,16 +64,19 @@ assertion; split rows for a single claim are labelled by aspect in Notes.
 | PB-NOTEBOOK-43 | `/notebook` with no argument opens a UI page selector | T08 | ✅ asserted | T08 "/notebook empty overlay renders empty state and closes on input", "/notebook selection previews the chosen entry", "/notebook overlay sorts entries consistently"; headless no-op covered by "/notebook exits cleanly when headless". |
 | PB-NOTEBOOK-44 | Overlay selection shows at most first 500 chars + `...` when clipped | T08 | ◐ partly asserted | T08 "/notebook selection previews the chosen entry" asserts inline body view for a short body; the 500-char clip / `...` behavior is not asserted. |
 | PB-NOTEBOOK-45 | Status bar `📒 N`; dim `📒 0` when empty | T44, T08 | ◐ partly asserted | Non-empty asserted: T44 "updateIndicators shows notebook page count in status" (count 2), T08 "notebook_write pushes onUpdate and refreshes UI indicators" (`📒 1`); the dim `📒 0` empty state is not asserted. |
+| PB-NOTEBOOK-46 | Write descriptions state shared size semantics and derived caps | T08 | ✅ asserted | "notebook_write descriptions state the shared write-size semantics" (`notebook.test.ts:1383-1393`) checks tool and parameter suffixes; expected cap text derives from host constants (`:51-54`). |
+| PB-NOTEBOOK-47 | Optional v1 flag persists/reconstructs, clears on complete overwrite, and follows discard survivors | T08, T37 | ✅ asserted | T08 "clipped flag survives fresh reconstruction without persisted quantities", "complete overwrite clears a durable clipped flag", "legacy page entries without clipped read as false", "discard survivor retains its durable clipped flag" (`notebook.test.ts:1264-1343`). T37 "clipped page flags stay contained and reset clears them" (`state-invariants.test.ts:402-411`) and "Property 7: clipped pages are a subset of notebook pages" (`:448`) protect `state.clippedPages ⊆ state.notebookPages`. |
+| PB-NOTEBOOK-48 | Read notice/details conditional on flag; description explains notice | T08 | ✅ asserted | "read appends a generic notice only for a flagged page" (`notebook.test.ts:1131-1148`) checks exact notice once and true/false details; "notebook tool definitions include prompt hints when withPromptHints is true" (`:731-764`) asserts the read-description notice wording. |
+| PB-NOTEBOOK-49 | Human-only selector badge; plain/model listings unchanged; stored body unaffected | T08 | ✅ asserted | "formatPageTuiPreview appends a badge only when clipped", "/notebook selector badges clipped pages without changing stored bodies" (`notebook.test.ts:1345-1381`), "model listing surfaces remain free of clipping decorations" (`:1483-1518`). No custom tool-renderer badge claim. |
 
 ## Empty surfaces in this area
 
-- **PB-NOTEBOOK-15** — page preview 80-char cap. *Would seal it:* a test calling `formatPagePreview` with a >80-char first line and asserting `first 77 chars + "..."`, plus a ≤80-char line returned unchanged.
-- **PB-NOTEBOOK-17** — silent truncation in the write result. *Would seal it:* an oversized-content write asserting the returned/success text contains no truncation/clip marker.
-- **PB-NOTEBOOK-18** — >50 KiB single first line ⇒ empty stored body, still success. *Would seal it:* a newline-free >50 KiB write asserting the persisted body is `""` and the result still reports success.
 - **PB-NOTEBOOK-19** — no page-count cap / accumulated-size warning. *Would seal it:* writing past any conceivable cap and asserting all pages persist and no cap/size warning is emitted.
 
 ## Area coverage summary
 
 | Claims | Junction rows | ✅ | ◐ | ⚠️ |
 |---:|---:|---:|---:|---:|
-| 45 | 48 | 31 | 13 | 4 |
+| 49 | 52 | 40 | 11 | 1 |
+
+Claim-level: **37 ✅ / 11 ◐ / 1 ⚠️**. -07/-11 stay ✅ with revised contracts; -14 ordering and -16 move ◐→✅; -15/-17/-18 move ⚠️→✅; -19 stays ⚠️. New -46…-49 are ✅. Status means represented by tests, not a fresh test run.

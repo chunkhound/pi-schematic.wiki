@@ -1,3 +1,4 @@
+<!-- wiki-provenance: code=238d5d9 wiki-parent=c3b4c44 -->
 # Product Book
 
 > **Status: draft for review.** A description of what `pi-schematic` is and how it behaves,
@@ -7,7 +8,7 @@
 This book explains `pi-schematic` as a product: what problem it solves, what an operator and
 their agent can do with it, and where its edges are. It is baselined at **`pi-schematic` @
 `48b5241`** (`main`, 2026-09-28, package version `0.6.0`). Every factual statement is tied to the
-code at that revision; the chapters are written for an intelligent reader who is new to the
+code at that revision, except the [Notebook](Product-Book-Notebook) size-contract update at merged **`238d5d9`** (PR #43, authored from wiki `c3b4c44`). Unchanged notebook rows retain their historical citations; other chapters have not been rebaselined (including the Pi-version claims changed by intervening PR #60). The chapters are written for an intelligent reader who is new to the
 project and possibly new to Pi, and each one ends with a collapsed list of the exact behaviours
 it describes, so the same text serves both a first read and later change work.
 
@@ -28,7 +29,7 @@ end of this page; the plan itself is deliberately kept separate from the baselin
 
 For the notebook subsystem, the implementation-level companion is
 [`docs/notebook.md`](https://github.com/chunkhound/pi-schematic/blob/docs/notebook-product-book/docs/notebook.md),
-whose `NB-*` rows sit one level below this book's product view.
+whose `NB-*` rows sit one level below this book's product view. That unmerged branch inventory predates PR #43; its clipping, result and persistence claims are stale and need a separate refresh.
 
 ## The problem it solves
 
@@ -132,9 +133,11 @@ behaviour is incomplete. They are observations, not fixes.
   modalities (`model-groups/types.ts:4-6`, and the `spawn` constraints schema accepts all three),
   while the README says modalities "today" means `text` and `image` only (`README.md:130`). The
   code is the baseline.
-- **Notebook clipping is silent.** A write over the 2000-line / 50 KiB cap reports success without
-  saying the tail was dropped, an oversized first line can persist an empty page while still
-  reporting success, and the 80-character page preview makes a clipped page look complete.
+- **Notebook clipping is now reported (`238d5d9`).** The unchanged 2,000-line / 50 KiB caps
+  retain the head; writes report dropped tails and reject zero-content truncation before mutation.
+  A durable flag drives a read notice and human-only selector badge. Plain previews/index remain
+  undecorated, so they are not completeness checks; absent legacy flags do not prove completeness.
+  No aggregate cap/warning was added. See [Notebook](Product-Book-Notebook), claims -07/-11/-17/-18/-46…-49.
 - **The 70% advice drifted from its documentation.** The changelog says the 70%+ tier warns that
   automatic compaction may trigger soon, but the generated default nudge says only that topic
   discipline is urgent (`watchdog.ts:63-72`, `CHANGELOG.md:149-150`).
