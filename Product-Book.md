@@ -26,11 +26,6 @@ the intended behaviour, `why`, and `acceptance`. Because rows are atomic and sta
 an unambiguous anchor and a directly diffable before/after pair. The method is described at the
 end of this page; the plan itself is deliberately kept separate from the baseline.
 
-For the notebook subsystem, the implementation-level companion is
-[`docs/notebook.md`](https://github.com/chunkhound/pi-schematic/blob/docs/notebook-product-book/docs/notebook.md),
-whose `NB-*` rows sit one level below this book's product view. Its clipping, result and
-persistence claims have not been refreshed for the contract documented here and need a separate refresh.
-
 ## The problem it solves
 
 Coding agents degrade as their context grows — often **far from the token limit**. The detail a

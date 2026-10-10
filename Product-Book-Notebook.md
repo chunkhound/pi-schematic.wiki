@@ -2,7 +2,7 @@
 
 > **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
-The notebook is `pi-schematic`'s shared, deliberately short-lived memory. It gives the agent a small set of named Markdown pages it can write, read, and list while working, so that decisions and other hard-won knowledge survive deliberate context cuts *inside one task*. It is not a long-lived memory product: pages belong to the current work stream and disappear with it. The implementation-level [`docs/notebook.md`](https://github.com/chunkhound/pi-schematic/blob/docs/notebook-product-book/docs/notebook.md) inventory (`NB-*` IDs) has not been refreshed for the size contract documented here; its clipping claims need a separate refresh.
+The notebook is `pi-schematic`'s shared, deliberately short-lived memory. It gives the agent a small set of named Markdown pages it can write, read, and list while working, so that decisions and other hard-won knowledge survive deliberate context cuts *inside one task*. It is not a long-lived memory product: pages belong to the current work stream and disappear with it.
 
 ## 1. Pages, topics, and why the notebook is short-lived
 
@@ -47,7 +47,7 @@ The notebook is shared machinery, not a single-context scratchpad. Every agent s
 <details>
 <summary><b>PB-NOTEBOOK-01 … 49 — 49 atomic behaviour rows</b></summary>
 
-Read line numbers at `ffcf88d`. The linked `NB-*` inventory above has not been refreshed.
+Read line numbers at `ffcf88d`.
 
 **Clipping visibility:** -14/-15 describe index/plain previews with no clipping marker. Clipping is recorded by a durable flag and surfaced through a read notice and human-only selector badge; custom write/read tool renderers have no clipping badges. Blank-first-line truncation that would retain zero content is rejected.
 
