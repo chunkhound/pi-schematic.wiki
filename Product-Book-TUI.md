@@ -1,6 +1,6 @@
 # TUI & Observability
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
 
 Pi is a terminal coding agent; pi-schematic is an extension that adds session tooling to it. Most of that tooling is felt through Pi's terminal interface (its **TUI**): a status bar reporting the state of the session, slash commands that open small overlays, and a live view of any child agent the parent delegates to. This chapter covers the status bar and its pressure cues, the commands and overlays, live rendering of a spawned child, inline tool output, and how the interface stays safe and responsive under load. The behaviour rows behind the prose are collected verbatim in the appendix.
 
@@ -71,19 +71,19 @@ One behaviour sits outside the baseline rows and is recorded as a known gap rath
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-TUI-12 | `/notebook <topic>` sets a human-owned active topic, reports it by notification, and refreshes the indicators. | `index.ts:649-664` |
-| PB-TUI-13 | Bare `/notebook` does nothing when no UI is attached. | `index.ts:666-668` |
-| PB-TUI-14 | In the TUI, bare `/notebook` opens a selector headed with the current page count. | `index.ts:670-680` |
-| PB-TUI-15 | The notebook selector lists pages alphabetically and displays at most ten rows at once. | `index.ts:680-700` |
-| PB-TUI-16 | An empty notebook selector says to use `notebook_write` and offers Escape to close. | `index.ts:684-686`, `index.ts:721-724` |
-| PB-TUI-17 | A nonempty notebook selector advertises up/down navigation, Enter selection, and Escape close. | `index.ts:721-724` |
-| PB-TUI-18 | Selecting a notebook page shows its body in the overlay, truncated to 500 characters plus `...` only for display. | `index.ts:704-714` |
-| PB-TUI-19 | After a page body is displayed, any key closes the notebook overlay. | `index.ts:712-731` |
+| PB-TUI-12 | `/notebook <topic>` sets a human-owned active topic, reports it by notification, and refreshes the indicators. | `index.ts:650-665` |
+| PB-TUI-13 | Bare `/notebook` does nothing when no UI is attached. | `index.ts:667-669` |
+| PB-TUI-14 | In the TUI, bare `/notebook` opens a selector headed with the current page count. | `index.ts:671-681` |
+| PB-TUI-15 | The notebook selector lists pages alphabetically and displays at most ten rows at once. | `index.ts:681-701` |
+| PB-TUI-16 | An empty notebook selector says to use `notebook_write` and offers Escape to close. | `index.ts:685-687`, `index.ts:722-725` |
+| PB-TUI-17 | A nonempty notebook selector advertises up/down navigation, Enter selection, and Escape close. | `index.ts:722-725` |
+| PB-TUI-18 | Selecting a notebook page shows its body in the overlay, truncated to 500 characters plus `...` only for display. | `index.ts:705-715` |
+| PB-TUI-19 | After a page body is displayed, any key closes the notebook overlay. | `index.ts:713-732` |
 | PB-TUI-20 | `/handoff` with no direction shows `Usage: /handoff <direction>` as a TUI error. | `handoff/command.ts:25-30` |
 | PB-TUI-21 | A requested handoff shows either `🤝 Handoff requested — waiting for eligible context` or `🤝 Handoff required — ready to compact` according to eligibility. | `handoff/copy.ts:3-6`, `handoff/command.ts:52-60` |
 | PB-TUI-22 | A queued or running compaction uses the status text `🤝 Handoff in progress`. | `handoff/copy.ts:8`, `handoff/tool.ts:342-343` |
-| PB-TUI-23 | `/readonly` toggles readonly only in an attached UI and notifies the operator whether it is enabled or disabled. | `index.ts:491-510` |
-| PB-TUI-24 | `Ctrl+Shift+R` toggles readonly only while Pi is idle. | `index.ts:519-524` |
+| PB-TUI-23 | `/readonly` toggles readonly only in an attached UI and notifies the operator whether it is enabled or disabled. | `index.ts:492-511` |
+| PB-TUI-24 | `Ctrl+Shift+R` toggles readonly only while Pi is idle. | `index.ts:520-525` |
 
 ### Model Groups manager
 
@@ -118,7 +118,7 @@ One behaviour sits outside the baseline rows and is recorded as a known gap rath
 | PB-TUI-41 | A successful `notebook_read` renders `✓ "<name>"` and reveals the full body only when expanded. | `notebook/tools.ts:177-191` |
 | PB-TUI-42 | A missing `notebook_read` renders `✗ "<name>" not found`. | `notebook/tools.ts:177-184` |
 | PB-TUI-43 | `notebook_index` renders `📒 N page(s)`, expands to the page list, and renders `📒 (empty)` for no pages. | `notebook/tools.ts:247-257` |
-| PB-TUI-44 | Model Group configuration and boot-validation problems are delivered as warning notifications rather than silently ignored. | `index.ts:939-950` |
+| PB-TUI-44 | Model Group configuration and boot-validation problems are delivered as warning notifications rather than silently ignored. | `index.ts:943-954` |
 | PB-TUI-45 | A child result is capped at 2,000 lines or 50 KB and reports an advisory when truncation occurs. | `spawn/index.ts:52-53`, `spawn/index.ts:108-132` |
 
 </details>

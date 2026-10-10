@@ -1,6 +1,6 @@
 # Readonly — Research Guardrail
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
 
 Readonly gives a Pi coding-agent session a research posture: the agent can continue to inspect material and delegate work, but ordinary editing and filesystem mutation are restricted. This is useful when the task is to understand or review rather than change a project. The posture applies to both the main agent and children it starts, with different safeguards for direct editing tools and shell commands. It is a coding guardrail, not a hardened security boundary.
 
@@ -41,29 +41,29 @@ While readonly is on, the status bar displays `🔒 readonly`; it disappears whe
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-READONLY-01 | `/readonly` toggles readonly on or off in the interactive session. | `index.ts:491-516` |
-| PB-READONLY-02 | `Ctrl+Shift+R` toggles readonly only when the agent is idle. | `index.ts:519-524` |
-| PB-READONLY-03 | `--readonly` is a boolean startup flag, off by default. | `index.ts:485-489` |
+| PB-READONLY-01 | `/readonly` toggles readonly on or off in the interactive session. | `index.ts:492-517` |
+| PB-READONLY-02 | `Ctrl+Shift+R` toggles readonly only when the agent is idle. | `index.ts:520-525` |
+| PB-READONLY-03 | `--readonly` is a boolean startup flag, off by default. | `index.ts:486-490` |
 | PB-READONLY-04 | A session without saved readonly entries starts readonly when `--readonly` is true. | `readonly-rehydration.ts:27-33` |
-| PB-READONLY-05 | An interactive prompt or skill with `readonly: true` enables readonly when invoked. | `frontmatter-cache.ts:96-117`, `index.ts:223-248` |
-| PB-READONLY-06 | An interactive prompt or skill with `readonly: false` disables readonly when invoked. | `frontmatter-cache.ts:96-117`, `index.ts:223-248` |
-| PB-READONLY-07 | Readonly frontmatter takes effect at `before_agent_start`, rather than at initial slash-command input. | `index.ts:642-645`, `index.ts:754-759` |
-| PB-READONLY-08 | Readonly frontmatter requires a boolean value; invalid values are ignored with a warning. | `frontmatter-cache.ts:101-117`, `frontmatter-cache.ts:203-218`, `index.ts:227-234` |
-| PB-READONLY-09 | A prompt/skill with readonly frontmatter invoked during streaming is not executed; the UI warns that it requires an idle agent. | `index.ts:425-438`, `notifications.ts:170-172` |
-| PB-READONLY-10 | Headless/RPC input does not apply interactive slash-command readonly frontmatter. | `index.ts:208-215`, `index.ts:612-615` |
-| PB-READONLY-11 | `/readonly` does nothing when no UI is attached. | `index.ts:491-492` |
-| PB-READONLY-12 | A toggle records its new posture in the session. | `index.ts:491-505` |
-| PB-READONLY-13 | Resuming a session or navigating `/tree` restores the latest saved readonly posture on the active branch. | `readonly-rehydration.ts:13-26`, `index.ts:950-952`, `index.ts:961-973` |
+| PB-READONLY-05 | An interactive prompt or skill with `readonly: true` enables readonly when invoked. | `frontmatter-cache.ts:96-117`, `index.ts:224-249` |
+| PB-READONLY-06 | An interactive prompt or skill with `readonly: false` disables readonly when invoked. | `frontmatter-cache.ts:96-117`, `index.ts:224-249` |
+| PB-READONLY-07 | Readonly frontmatter takes effect at `before_agent_start`, rather than at initial slash-command input. | `index.ts:643-646`, `index.ts:755-760` |
+| PB-READONLY-08 | Readonly frontmatter requires a boolean value; invalid values are ignored with a warning. | `frontmatter-cache.ts:101-117`, `frontmatter-cache.ts:203-218`, `index.ts:228-235` |
+| PB-READONLY-09 | A prompt/skill with readonly frontmatter invoked during streaming is not executed; the UI warns that it requires an idle agent. | `index.ts:426-439`, `notifications.ts:170-172` |
+| PB-READONLY-10 | Headless/RPC input does not apply interactive slash-command readonly frontmatter. | `index.ts:209-216`, `index.ts:613-616` |
+| PB-READONLY-11 | `/readonly` does nothing when no UI is attached. | `index.ts:492-493` |
+| PB-READONLY-12 | A toggle records its new posture in the session. | `index.ts:492-506` |
+| PB-READONLY-13 | Resuming a session or navigating `/tree` restores the latest saved readonly posture on the active branch. | `readonly-rehydration.ts:13-26`, `index.ts:954-956`, `index.ts:965-977` |
 | PB-READONLY-14 | A saved off posture overrides `--readonly` when that branch is resumed. | `readonly-rehydration.ts:19-33` |
-| PB-READONLY-15 | While readonly is on, calling `write` is blocked with an explicit reason instead of silently succeeding. | `index.ts:582-589`, `notifications.ts:54-55` |
-| PB-READONLY-16 | While readonly is on, calling `edit` is blocked with an explicit reason instead of silently succeeding. | `index.ts:582-589`, `notifications.ts:54-55` |
-| PB-READONLY-17 | Parent `write` and `edit` remain advertised but are blocked at call time. | `index.ts:571-588` |
+| PB-READONLY-15 | While readonly is on, calling `write` is blocked with an explicit reason instead of silently succeeding. | `index.ts:583-590`, `notifications.ts:54-55` |
+| PB-READONLY-16 | While readonly is on, calling `edit` is blocked with an explicit reason instead of silently succeeding. | `index.ts:583-590`, `notifications.ts:54-55` |
+| PB-READONLY-17 | Parent `write` and `edit` remain advertised but are blocked at call time. | `index.ts:572-589` |
 | PB-READONLY-18 | Readonly bash permits non-mutating commands. | `readonly-bash.ts:14-24`, `readonly-bash.ts:112-140` |
 | PB-READONLY-19 | Readonly bash permits filesystem writes inside the OS temporary directory. | `readonly-bash.ts:16-23`, `os-sandbox.ts:117-145` |
 | PB-READONLY-20 | The command classifier blocks recognized write redirects outside the OS temporary directory. | `readonly-bash.ts:125-128` |
 | PB-READONLY-21 | The command classifier blocks recognized filesystem mutations targeting outside the OS temporary directory. | `readonly-bash.ts:130-131`, `readonly-bash.ts:259-267` |
 | PB-READONLY-22 | Known package-manager mutation commands are blocked even when pointed at a temporary path. | `readonly-bash.ts:23-26`, `readonly-bash.ts:287-295` |
-| PB-READONLY-23 | A blocked bash tool call reports the reason and original command. | `notifications.ts:29-31`, `index.ts:598-602` |
+| PB-READONLY-23 | A blocked bash tool call reports the reason and original command. | `notifications.ts:29-31`, `index.ts:599-603` |
 | PB-READONLY-24 | A non-string bash command is rejected as invalid input while readonly is on. | `readonly-bash.ts:1092-1099` |
 | PB-READONLY-25 | macOS uses `sandbox-exec` when functional, denying file writes outside allowed OS-temp paths and `/dev/null`. | `os-sandbox.ts:38-43`, `os-sandbox.ts:75-88`, `os-sandbox.ts:129-146` |
 | PB-READONLY-26 | Linux uses functional `bwrap` when available, presenting a read-only root and writable temporary storage. | `os-sandbox.ts:38-45`, `os-sandbox.ts:56-73`, `os-sandbox.ts:207-229` |
@@ -72,19 +72,19 @@ While readonly is on, the status bar displays `🔒 readonly`; it disappears whe
 | PB-READONLY-29 | The classifier checks commands even when an OS sandbox is available; a classified unsafe command is rejected before launch. | `readonly-bash.ts:1100-1107` |
 | PB-READONLY-30 | A spawned child inherits the parent's readonly posture at spawn time. | `spawn/index.ts:437-458`, `spawn/index.ts:466-483` |
 | PB-READONLY-31 | A readonly child does not receive `write` or `edit` in its tool list. | `spawn/index.ts:244-252`, `spawn/index.ts:482-484` |
-| PB-READONLY-32 | A readonly child's bash runs through the same readonly command guard as the parent's. | `spawn/index.ts:255-277`, `index.ts:598-606` |
+| PB-READONLY-32 | A readonly child's bash runs through the same readonly command guard as the parent's. | `spawn/index.ts:255-277`, `index.ts:599-607` |
 | PB-READONLY-33 | Children cannot call `handoff`, including while readonly. | `spawn/index.ts:238-241` |
-| PB-READONLY-34 | Readonly blocks an agent-initiated `handoff` unless a temporary exception is pending. | `index.ts:591-596`, `notifications.ts:57-58` |
+| PB-READONLY-34 | Readonly blocks an agent-initiated `handoff` unless a temporary exception is pending. | `index.ts:592-597`, `notifications.ts:57-58` |
 | PB-READONLY-35 | `/handoff <direction>` reserves the temporary handoff exception in readonly mode without removing the write/edit guard. | `handoff/command.ts:26-49`, `notifications.ts:83-85` |
-| PB-READONLY-36 | Changing an existing notebook topic through `/notebook <topic>` can authorize a readonly handoff only if usage meets the handoff threshold. | `notebook/topic.ts:30-41`, `index.ts:649-663`, `readonly-boundary.ts:19-25` |
+| PB-READONLY-36 | Changing an existing notebook topic through `/notebook <topic>` can authorize a readonly handoff only if usage meets the handoff threshold. | `notebook/topic.ts:30-41`, `index.ts:650-664`, `readonly-boundary.ts:19-25` |
 | PB-READONLY-37 | The handoff eligibility threshold is 30,000 estimated context tokens; a too-small or unknown context is not eligible. | `handoff/eligibility.ts:1-2`, `handoff/eligibility.ts:22-38` |
-| PB-READONLY-38 | A human topic change before that threshold is advisory until eligible, rather than immediately authorizing handoff. | `index.ts:850-867`, `notifications.ts:93-99` |
-| PB-READONLY-39 | An agent-originated topic boundary cannot grant a readonly handoff exception. | `readonly-boundary.ts:19-32`, `index.ts:850-853` |
-| PB-READONLY-40 | After successful handoff, a still-enabled readonly posture is reannounced to the next context. | `handoff/tool.ts:154-165`, `index.ts:820-840` |
+| PB-READONLY-38 | A human topic change before that threshold is advisory until eligible, rather than immediately authorizing handoff. | `index.ts:854-871`, `notifications.ts:93-99` |
+| PB-READONLY-39 | An agent-originated topic boundary cannot grant a readonly handoff exception. | `readonly-boundary.ts:19-32`, `index.ts:854-857` |
+| PB-READONLY-40 | After successful handoff, a still-enabled readonly posture is reannounced to the next context. | `handoff/tool.ts:154-165`, `index.ts:824-844` |
 | PB-READONLY-41 | The status bar shows `🔒 readonly` while readonly is enabled and removes it when disabled. | `tui.ts:64-68` |
-| PB-READONLY-42 | Toggling readonly notifies the operator of the new posture. | `index.ts:503-512`, `notifications.ts:66-75` |
-| PB-READONLY-43 | The agent receives a one-shot hidden context nudge when readonly changes, rather than a repeated readonly warning every turn. | `index.ts:820-843`, `index.ts:844-867` |
+| PB-READONLY-42 | Toggling readonly notifies the operator of the new posture. | `index.ts:504-513`, `notifications.ts:66-75` |
+| PB-READONLY-43 | The agent receives a one-shot hidden context nudge when readonly changes, rather than a repeated readonly warning every turn. | `index.ts:824-847`, `index.ts:848-871` |
 | PB-READONLY-44 | At 70%+ context, the TUI warning in readonly mode directs same-topic work to spawn and different-topic work to an eligible handoff trigger. | `tui.ts:72-85` |
-| PB-READONLY-45 | `/notebook` is exempt from workflow frontmatter interception, so the operator can inspect or change the active topic while readonly. | `index.ts:130-134`, `index.ts:624-625`, `index.ts:649-675` |
+| PB-READONLY-45 | `/notebook` is exempt from workflow frontmatter interception, so the operator can inspect or change the active topic while readonly. | `index.ts:131-135`, `index.ts:625-626`, `index.ts:650-676` |
 
 </details>

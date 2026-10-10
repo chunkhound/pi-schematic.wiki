@@ -1,6 +1,6 @@
 # Model Groups — Roles Independent of Providers
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
 
 A **Model Group** is a named delegation role. Its members are provider/model references that can be swapped without changing the workflow that names the role. Keeping the role separate from its members lets a saved prompt or a `spawn` call ask for "the review role" while the operator decides, in one place, which models fill it. A group also advertises the capabilities its members offer, so a delegated task can require what it needs and fail early when the role cannot supply it. This chapter covers how you name, store, edit, and route groups.
 
@@ -40,7 +40,7 @@ The router resolves thinking alongside the model. A routed member's thinking ove
 
 ## 5. Limits and failure modes
 
-Selection is per call: there is no weighting, no-repeat exclusion, health-based routing, retry or failover, and no selection optimizer (`model-groups/router.ts:129-135`, `spawn/index.ts:405-416`). Routing must not silently replace an explicitly named group that lacks required capabilities with another role (`index.ts:459-462`). For a stale non-empty override that lies entirely outside the currently supported union, the router falls back to the member union and flags the override as stale; an explicitly empty override leaves supported text as the base (`model-groups/constraints/modalities.ts:43-69`). The manager does not load or overwrite unsupported future config versions (`model-groups/store.ts:123-139`, `model-groups/store.ts:234-249`). Routing uses the available model registry to choose a member, but a separately created child runtime can still reject the chosen model: routing does not provide an alternate model on that failure (`spawn/index.ts:488-494`). No confirmed unintended model-group behaviour has been identified from this baseline.
+Selection is per call: there is no weighting, no-repeat exclusion, health-based routing, retry or failover, and no selection optimizer (`model-groups/router.ts:129-135`, `spawn/index.ts:405-416`). Routing must not silently replace an explicitly named group that lacks required capabilities with another role (`index.ts:460-463`). For a stale non-empty override that lies entirely outside the currently supported union, the router falls back to the member union and flags the override as stale; an explicitly empty override leaves supported text as the base (`model-groups/constraints/modalities.ts:43-69`). The manager does not load or overwrite unsupported future config versions (`model-groups/store.ts:123-139`, `model-groups/store.ts:234-249`). Routing uses the available model registry to choose a member, but a separately created child runtime can still reject the chosen model: routing does not provide an alternate model on that failure (`spawn/index.ts:488-494`). No confirmed unintended model-group behaviour has been identified from this baseline.
 
 ## Appendix — baseline behaviour rows
 
@@ -90,10 +90,10 @@ Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 | PB-GROUPS-28 | An explicit modality override may narrow the group but cannot add a modality that none of its members supports when creating/updating it. | `model-groups/store.ts:257-283`, `model-groups/constraints/modalities.ts:108-112` |
 | PB-GROUPS-29 | The manager's optional-media toggle edits image capability; text is a required base when supported, while reasoning is not toggleable there. | `model-groups/tui.ts:310-320`, `model-groups/tui.ts:733-752` |
 | PB-GROUPS-30 | Add-model and member rows show compact `T`/`I` capability chips; reasoning is intentionally omitted from these media chips. | `model-groups/tui.ts:625-630`, `model-groups/tui.ts:708-721`, `model-groups/modality.ts:46-61` |
-| PB-GROUPS-31 | The agent's group guidance includes only effective group names and capabilities, not provider/model membership or thinking levels. | `index.ts:455-462` |
+| PB-GROUPS-31 | The agent's group guidance includes only effective group names and capabilities, not provider/model membership or thinking levels. | `index.ts:456-463` |
 | PB-GROUPS-32 | In the interactive composer, a `#`-prefixed group mention autocompletes effective names and shows model/thinking details. | `model-groups/autocomplete.ts:13-25`, `model-groups/autocomplete.ts:69-96` |
-| PB-GROUPS-33 | Boot validation marks refs missing from the registry or lacking configured authentication as unavailable and notifies the operator when its warning counts are nonzero. | `model-groups/store.ts:340-351`, `index.ts:946-949` |
-| PB-GROUPS-34 | Corrupt or schema-invalid JSON loads as an empty configuration for that scope with a backup attempt and operator warning. | `model-groups/store.ts:104-139`, `index.ts:938-945` |
+| PB-GROUPS-33 | Boot validation marks refs missing from the registry or lacking configured authentication as unavailable and notifies the operator when its warning counts are nonzero. | `model-groups/store.ts:340-351`, `index.ts:950-953` |
+| PB-GROUPS-34 | Corrupt or schema-invalid JSON loads as an empty configuration for that scope with a backup attempt and operator warning. | `model-groups/store.ts:104-139`, `index.ts:942-949` |
 
 ### 4. Spawn routing and requirements
 | ID | Behaviour | Evidence |
@@ -108,6 +108,6 @@ Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 | PB-GROUPS-42 | A declared capability must pass both the group's effective capability ceiling and the selected model's capability check; failure occurs before child creation. | `model-groups/router.ts:157-172`, `model-groups/router.ts:217-224`, `spawn/index.ts:405-410` |
 | PB-GROUPS-43 | A routed member's thinking override wins over `spawn.thinking` or inherited thinking; the result is clamped to that model's supported levels. | `spawn/index.ts:404-416`, `model-groups/router.ts:138-147` |
 | PB-GROUPS-44 | Routed spawn identity shows `group → provider/model • thinking`; unknown-group identity shows `group? fallback → provider/model • thinking`. | `spawn/renderer.ts:239-253` |
-| PB-GROUPS-45 | Mentioning `#group-name` in a message directs the agent to route the spawn through that exact group; the guidance reads the mention as the request and passes the exact name, with no fallback. | `index.ts:455-462` |
+| PB-GROUPS-45 | Mentioning `#group-name` in a message directs the agent to route the spawn through that exact group; the guidance reads the mention as the request and passes the exact name, with no fallback. | `index.ts:456-463` |
 
 </details>

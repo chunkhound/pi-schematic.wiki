@@ -1,6 +1,6 @@
 # Handoff — Deliberate Context Boundaries
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
 
 A long Pi coding-agent conversation can become crowded with old tool results and past decisions. Handoff is pi-schematic’s deliberate restart: it replaces the working transcript with a small continuation frame while keeping selected notebook pages for the same work stream. Unlike automatic compaction near a token limit, it separates the next instruction, reusable knowledge, and immediate context before the cut.
 
@@ -79,21 +79,21 @@ Readonly is not frozen into the summary. Enforcement remains live, and the branc
 | PB-HANDOFF-28 | On success the notebook retention outcome is observable ("Handoff complete. Notebook: N pages kept[, M discarded]."); a discard whose commit failed is reported as retained with a warning. | `handoff/tool.ts:238-246`, `handoff/tool.ts:230-238` |
 | PB-HANDOFF-29 | Post-compaction messages (successor, failure guidance, recovery) are delivered with `deliverAs: "followUp"`, so they queue behind an active run instead of being rejected. | `follow-up.ts:13`, `handoff/tool.ts:98-105` |
 | PB-HANDOFF-30 | Delivery is fire-and-forget: Pi exposes no delivery acknowledgement, so a failed send is detected from the persisted branch, not from an error. | `handoff/recovery.ts:4-13`, `handoff/tool.ts:197-199` |
-| PB-HANDOFF-31 | Recovery is trigger-driven and runs on `session_start`, `session_tree`, and `agent_settled` — a silently lost send heals on the next user-triggered turn. | `index.ts:953-956`, `index.ts:972-974`, `index.ts:983-986` |
+| PB-HANDOFF-31 | Recovery is trigger-driven and runs on `session_start`, `session_tree`, and `agent_settled` — a silently lost send heals on the next user-triggered turn. | `index.ts:957-960`, `index.ts:976-978`, `index.ts:987-990` |
 | PB-HANDOFF-32 | Only the newest handoff cut is considered; an unreadable payload there recovers nothing, so an older superseded instruction is never resurrected. | `handoff/recovery.ts:115-121` |
 | PB-HANDOFF-33 | Any user turn after the cut ends recovery (the delivered successor or newer user intent); a missing successor is not resent after newer input. | `handoff/recovery.ts:128-131` |
 | PB-HANDOFF-34 | Delivery is attributed by session lineage: a successor belongs to the nearest handoff cut on its `parentId` chain, so identical payloads on different cuts can neither mask a loss nor provoke a duplicate resend. | `handoff/recovery.ts:86-103`, `handoff/recovery.ts:132-135` |
 | PB-HANDOFF-35 | Recovery resends only the bare successor message; a recovered headless delivery deliberately drops the operational report. | `handoff/recovery.ts:136-141` |
-| PB-HANDOFF-36 | Repeated recovery triggers for the same cut are coalesced, so a lost successor is never delivered twice. | `index.ts:538-546`, `state.ts:55-66` |
-| PB-HANDOFF-37 | Recovery retries after a run settles, so a genuinely lost successor is eventually delivered, while a successor already delivered or queued is never re-sent. | `index.ts:983-986`, `state.ts:268-270` |
-| PB-HANDOFF-38 | Recovery never fights an in-flight cut and never resends while messages are already queued. | `index.ts:527-532` |
-| PB-HANDOFF-39 | Under readonly, the `handoff` tool call is blocked at call time with a reason explaining that handoff needs the temporary exception and suggesting `spawn` for same-topic delegation. | `index.ts:591-596`, `notifications.ts:57-58` |
+| PB-HANDOFF-36 | Repeated recovery triggers for the same cut are coalesced, so a lost successor is never delivered twice. | `index.ts:539-547`, `state.ts:55-66` |
+| PB-HANDOFF-37 | Recovery retries after a run settles, so a genuinely lost successor is eventually delivered, while a successor already delivered or queued is never re-sent. | `index.ts:987-990`, `state.ts:268-270` |
+| PB-HANDOFF-38 | Recovery never fights an in-flight cut and never resends while messages are already queued. | `index.ts:528-533` |
+| PB-HANDOFF-39 | Under readonly, the `handoff` tool call is blocked at call time with a reason explaining that handoff needs the temporary exception and suggesting `spawn` for same-topic delegation. | `index.ts:592-597`, `notifications.ts:57-58` |
 | PB-HANDOFF-40 | Running `/handoff` is itself the exception: it activates a narrow temporary bypass for that request even under readonly, so a real handoff can complete. | `handoff/command.ts:45-51`, `notifications.ts:84-85` |
-| PB-HANDOFF-41 | In readonly, an eligible human topic boundary is equivalent to `/handoff`: it promotes the sticky handoff bypass only when context usage is eligible; an ineligible boundary stays advisory. | `index.ts:844-859`, `index.ts:857` |
-| PB-HANDOFF-42 | The readonly posture is not frozen into the summary: a live nudge re-announces the ON posture on the first post-handoff turn, `tool_call` enforcement stays live, and readonly state is re-read from the branch so readonly can resume after compaction (OFF-to-OFF stays silent). | `handoff/tool.ts:161-165`, `index.ts:585-596`, `index.ts:560-567` |
-| PB-HANDOFF-43 | The active notebook topic is cleared on a successful handoff, so the next context assigns a fresh one. | `handoff/tool.ts:161`, `docs/architecture.md:52` |
+| PB-HANDOFF-41 | In readonly, an eligible human topic boundary is equivalent to `/handoff`: it promotes the sticky handoff bypass only when context usage is eligible; an ineligible boundary stays advisory. | `index.ts:848-863`, `index.ts:861` |
+| PB-HANDOFF-42 | The readonly posture is not frozen into the summary: a live nudge re-announces the ON posture on the first post-handoff turn, `tool_call` enforcement stays live, and readonly state is re-read from the branch so readonly can resume after compaction (OFF-to-OFF stays silent). | `handoff/tool.ts:161-165`, `index.ts:586-597`, `index.ts:561-568` |
+| PB-HANDOFF-43 | The active notebook topic is cleared on a successful handoff, so the next context assigns a fresh one. | `handoff/tool.ts:161`, `docs/architecture.md:54` |
 | PB-HANDOFF-44 | Spawned children never inherit the `handoff` tool (or `spawn`), preventing recursion; orchestration stays with the parent. | `spawn/index.ts:239`, `spawn/index.ts:7` |
-| PB-HANDOFF-45 | Compaction starts a new input prefix (the dropped history is no longer in the successor's prefix for billing/cache); the extension creates cache-aware boundaries but does not configure provider cache TTLs or breakpoints. | `docs/architecture.md:54`, `README.md:150` |
+| PB-HANDOFF-45 | Compaction starts a new input prefix (the dropped history is no longer in the successor's prefix for billing/cache); the extension creates cache-aware boundaries but does not configure provider cache TTLs or breakpoints. | `docs/architecture.md:56`, `README.md:150` |
 | PB-HANDOFF-46 | Handoff status is shown in the TUI footer: "🤝 Handoff requested — waiting for eligible context", "🤝 Handoff required — ready to compact", and "🤝 Handoff in progress"; the status clears on completion or cancellation. | `handoff/copy.ts:4-8`, `handoff/tool.ts:86-88`, `watchdog.ts:120-123` |
 
 </details>

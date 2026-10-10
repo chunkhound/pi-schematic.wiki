@@ -1,10 +1,10 @@
 # Spec-to-contracts — Lifecycle (book ↔ in-tests contracts)
 
 The Lifecycle area covers packaged-metadata/install claims (`PB-LIFE-01..09`) and the extension's
-registration + event-hook wiring (`PB-LIFE-10..45`); the left space is `PB-LIFE-nn`, 45 rows.
+registration + event-hook wiring (`PB-LIFE-10..48`); the left space is `PB-LIFE-nn`, 48 rows.
 Its contracts are carried mainly by the config/metadata invariants (T33, T34, T40), the
 state/rehydration fixtures (T37, T08, T29), and the end-to-end registration/hook fixtures
-(T47/T49, plus T10, T11, T13, T22, T25, T26, T30, T44, T46 for individual hooks). The lifecycle-area
+(T47/T49, plus T10, T11, T13, T22, T25, T26, T30, T44, T46, T50 for individual hooks). The lifecycle-area
 fixtures T35, T36, T38, T39, T41, T42 and T48 exercise loader/order/singleton/compat-infra and
 compile-time surfaces but do not by themselves seal any `PB-LIFE-nn` row; T41/T42 cover the
 compatibility-lane scripts exercised by T33/T34.
@@ -81,6 +81,11 @@ compatibility-lane scripts exercised by T33/T34.
 | PB-LIFE-44 | 0.6.0 renamed `pi-agenticoding` to `pi-schematic` | — | ⚠️ no test yet | CHANGELOG-only; no fixture reads the rename or the 0.6.0 version (see PB-LIFE-04). A CHANGELOG/package-metadata invariant would seal it. |
 | PB-LIFE-45 | TUI keys use the `pi-schematic-*` prefix | T44 | ✅ asserted | T44 reads `STATUS_KEY_TOPIC`/`STATUS_KEY_READONLY` and asserts literals `pi-schematic-ctx`, `pi-schematic-warning`, `pi-schematic-notebook`; T11 asserts `pi-schematic-handoff` status/widget keys. |
 | PB-LIFE-45 | Renamed session custom entries use the `pi-schematic-*` prefix | T26, T30, T49 | ✅ asserted | T26/T30 assert `pi-schematic-readonly` entries; T49 asserts `pi-schematic-handoff` / `pi-schematic-readonly-nudge`. Note: notebook persistence entries are `notebook-entry` / `notebook-generation` (T08) and are not part of the renamed set. |
+| PB-LIFE-17 | `before_agent_start` injects one per-run date anchor after the primer and before the dynamic sections | T10 | ✅ asserted | T10 `system-prompt.test.ts — "before_agent_start places date anchor after primer and before dynamic sections"` asserts the order and counts a single anchor block; `"before_agent_start injects a parseable date anchor"`. |
+| PB-LIFE-46 | Date anchor is one `## Current date` block: ISO date + weekday + IANA zone + UTC offset + resolve-relative directive, no clock | T50 | ✅ asserted | T50 `time-format.test.ts — "formatCurrentDatePrompt anchors the date and instructs resolution"` pins the whole block literal; `"formatCurrentDatePrompt renders exactly one ISO date"`; `"formatCurrentDate carries no clock reading"`. |
+| PB-LIFE-47 | Anchor is byte-stable within a calendar day; midnight keeps the prior day; DST offset flips at most once | T50 | ✅ asserted | T50 `"formatCurrentDatePrompt is byte-stable across a whole calendar day"`, `"…across the host day"`, `"…holds one date change and one offset flip across a DST transition"` (asserts an ordered single flip, not set cardinality). |
+| PB-LIFE-47 | Anchor is rebuilt once per agent run (not per turn) | T50 | ◐ partly asserted | T50 pins `"date anchor changes across midnight"` at the pure-function level, and T10 drives the handler (`"before_agent_start injects a parseable date anchor"`). Missing portion: a handler-level test with a controlled clock proving `before_agent_start` re-reads the date each run rather than caching it. |
+| PB-LIFE-48 | All fields from one Intl call for the rendered zone; unrenderable zone → `UTC`; host zone default | T50 | ✅ asserted | T50 `"formatCurrentDate degrades an unusable zone to the fallback"`, `"hostZone drives a renderable default anchor"`, `"formatCurrentDate renders the calendar day of the zone, not the host"`, `"formatCurrentDate defaults to the host zone under a pinned TZ"` (child process, `TZ=America/New_York`), and the whole-offset-range property test. |
 
 ## Empty surfaces in this area
 
@@ -98,4 +103,4 @@ compatibility-lane scripts exercised by T33/T34.
 
 | Claims | Junction rows | ✅ | ◐ | ⚠️ |
 |---:|---:|---:|---:|---:|
-| 45 | 68 | 58 | 1 | 9 |
+| 48 | 73 | 62 | 2 | 9 |

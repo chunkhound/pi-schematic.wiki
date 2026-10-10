@@ -12,7 +12,7 @@ carries only stable claim IDs and contains no status markers. A materialized tes
 for its pair; this junction is the sole coverage record.
 
 **Materialization rule.** Every fixture in the registry is a test that **already exists** in the
-repository at `pi-schematic` @ `ffcf88d`. This junction records which existing test represents
+repository at `pi-schematic` @ `f5a89bf`. This junction records which existing test represents
 which book claim; it does not add, plan, modify or remove tests. No implementation or new
 coverage is claimed here.
 
@@ -30,10 +30,10 @@ claim status is derived from all of its rows (any `⚠️` row ⇒ `⚠️`; els
 `✅`). Adding an aspect never invents a product promise; uncovered surfaces are marked, never
 silently dropped.
 
-**Evidence baselines.** The book and its contracts are at `pi-schematic` @ `ffcf88d`
-(`main`, 2026-10-07, v0.6.0). The wiki records its at-checksum with a single
+**Evidence baselines.** The book and its contracts are at `pi-schematic` @ `f5a89bf`
+(`main`, 2026-10-10, v0.6.0). The wiki records its at-checksum with a single
 `<!-- wiki-provenance: code=<sha> -->` marker on the [Home](Home) page.
-Notebook claims -46…-49 use T08/T37; the fixture ledger head is T49. This is the pi-schematic
+Notebook claims -46…-49 use T08/T37; the fixture ledger head is T50. This is the pi-schematic
 analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 
 ## Page tree
@@ -48,13 +48,13 @@ analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 | [Spec2Contract-Workflows](Spec2Contract-Workflows) | [Product-Book-Workflows](Product-Book-Workflows) | `PB-WORKFLOW-nn` | 39 |
 | [Spec2Contract-TUI](Spec2Contract-TUI) | [Product-Book-TUI](Product-Book-TUI) | `PB-TUI-nn` | 45 |
 | [Spec2Contract-Watchdog](Spec2Contract-Watchdog) | [Product-Book-Watchdog](Product-Book-Watchdog) | `PB-WATCHDOG-nn` | 45 |
-| [Spec2Contract-Lifecycle](Spec2Contract-Lifecycle) | [Product-Book-Lifecycle](Product-Book-Lifecycle) | `PB-LIFE-nn` | 45 |
+| [Spec2Contract-Lifecycle](Spec2Contract-Lifecycle) | [Product-Book-Lifecycle](Product-Book-Lifecycle) | `PB-LIFE-nn` | 48 |
 
 ## Contracts registry (right-side table)
 
 Canonical per-fixture registry for this junction. Every fixture id cited on any area page resolves
 to a row here. `State` values as in the reference: `materialized` (test on disk) · `planned` ·
-`approved-unimplemented` · `registered-new` · `absorbed`. **All 49 rows are `materialized`.**
+`approved-unimplemented` · `registered-new` · `absorbed`. **All 50 rows are `materialized`.**
 
 | ID | One-line intent | Owning book area | Materialization target | State |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ to a row here. `State` values as in the reference: `materialized` (test on disk)
 | T07 | abortChildSession promise identity/dedup/throw handling | Spawn | `tests/unit/abort-child-session.test.ts` | materialized |
 | T08 | notebook rehydration, tools, overlay, write lock, discard/epoch, write-size report/rejection/flag/notice | Notebook | `tests/unit/notebook.test.ts` | materialized |
 | T09 | notebook topic lifecycle and human-authority rules | Notebook | `tests/unit/topic.test.ts` | materialized |
-| T10 | CONTEXT_PRIMER and before_agent_start notebook/topic guidance | Notebook/Lifecycle | `tests/unit/system-prompt.test.ts` | materialized |
+| T10 | CONTEXT_PRIMER and before_agent_start notebook/topic/date-anchor guidance | Notebook/Lifecycle | `tests/unit/system-prompt.test.ts` | materialized |
 | T11 | /handoff command, cut/deliver verbatim, discard, retry, eligibility, frame | Handoff | `tests/unit/handoff.test.ts` | materialized |
 | T12 | handoff eligibility thresholds and percent/token estimates | Handoff | `tests/unit/handoff-eligibility.test.ts` | materialized |
 | T13 | lost-successor recovery on settle/session-start/tree | Handoff | `tests/unit/handoff-recovery.test.ts` | materialized |
@@ -107,6 +107,7 @@ to a row here. `State` values as in the reference: `materialized` (test on disk)
 | T47 | line-host end-to-end: headless mode, unavailable context usage, stale compaction after tree navigation, spawn without model infrastructure, line-protocol errors | Lifecycle/all | `tests/e2e/basic.test.ts` | materialized |
 | T48 | compile-time type contract (tsc --noEmit; not a runtime test) | Lifecycle | `tests/typecheck/` | materialized |
 | T49 | real pi CLI over RPC: notebook, topic, handoff, recovery, session-tree, readonly | Lifecycle/all | `tests/e2e/real-host.test.ts` | materialized |
+| T50 | date-anchor formatting, zone fallback, day/DST stability, prompt block | Lifecycle | `tests/unit/time-format.test.ts` | materialized |
 Snapshots used by T45: `tests/snapshots/{spawn-call-collapsed,spawn-call-long,spawn-result-success,spawn-result-error,spawn-result-aborted,nested-collapsed-running,nested-collapsed-success,nested-expanded,indicator-30,indicator-50,indicator-70}.txt`.
 Helpers, not fixtures: `tests/unit/helpers.ts`, `tests/unit/test-host.ts`, `tests/test-utils.ts`, `tests/e2e/pty-harness.ts`, `tests/e2e/test-host.ts`, `tests/e2e/real-host.ts`, `tests/e2e/real-host-probe.ts`, `tests/e2e/real-host-protocol.ts`, `tests/unit/model-groups-helpers.ts`, `tests/unit/*fixture.ts`.
 
@@ -125,11 +126,11 @@ intentional joins.
 | [Workflows](Spec2Contract-Workflows) | [Product-Book-Workflows](Product-Book-Workflows) | 39 | 42 | 33 | 2 | 7 | 30 / 2 / 7 |
 | [TUI](Spec2Contract-TUI) | [Product-Book-TUI](Product-Book-TUI) | 45 | 46 | 29 | 13 | 4 | 28 / 13 / 4 |
 | [Watchdog](Spec2Contract-Watchdog) | [Product-Book-Watchdog](Product-Book-Watchdog) | 45 | 46 | 23 | 17 | 6 | 22 / 17 / 6 |
-| [Lifecycle](Spec2Contract-Lifecycle) | [Product-Book-Lifecycle](Product-Book-Lifecycle) | 45 | 68 | 58 | 1 | 9 | 35 / 1 / 9 |
-| **Total** | — | **404** | **449** | **352** | **61** | **36** | **307 / 61 / 36** |
-**Derived claim-level total:** 404 claims = **307 ✅ / 61 ◐ / 36 ⚠️**. The `⚠️` count is inflated by
+| [Lifecycle](Spec2Contract-Lifecycle) | [Product-Book-Lifecycle](Product-Book-Lifecycle) | 48 | 73 | 62 | 2 | 9 | 37 / 2 / 9 |
+| **Total** | — | **407** | **454** | **356** | **62** | **36** | **309 / 62 / 36** |
+**Derived claim-level total:** 407 claims = **309 ✅ / 62 ◐ / 36 ⚠️**. The `⚠️` count is inflated by
 the derive rule (any unrepresented aspect marks the whole claim); most such claims also have
-`✅` aspects. Per-row totals are 449 rows = **352 ✅ / 61 ◐ / 36 ⚠️**.
+`✅` aspects. Per-row totals are 454 rows = **356 ✅ / 62 ◐ / 36 ⚠️**.
 
 ## Registered fixtures with no book-claim destination
 

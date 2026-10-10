@@ -6,7 +6,7 @@
 
 This book explains `pi-schematic` as a product: what problem it solves, what an operator and
 their agent can do with it, and where its edges are. It is built from **`pi-schematic` @
-`ffcf88d`** (`main`, 2026-10-07, package version `0.6.0`). Every factual statement is tied to that
+`f5a89bf`** (`main`, 2026-10-10, package version `0.6.0`). Every factual statement is tied to that
 revision. The chapters are written for an intelligent reader who is new to the
 project and possibly new to Pi, and each one ends with a collapsed list of the exact behaviours
 it describes, so the same text serves both a first read and later change work.
@@ -135,12 +135,16 @@ behaviour is incomplete. They are observations, not fixes.
   No aggregate cap or warning is exposed. See [Notebook](Product-Book-Notebook), claims -07/-11/-17/-18/-46…-49.
 - **The 70% advice differs from its documentation.** The changelog says the 70%+ tier warns that
   automatic compaction may trigger soon, but the generated default nudge says only that topic
-  discipline is urgent (`watchdog.ts:63-72`, `CHANGELOG.md:153-154`).
+  discipline is urgent (`watchdog.ts:63-72`, `CHANGELOG.md:157-158`).
 - **Handoff recovery is quiet.** Recovery has no product-visible timeout or attempt counter; only
   the required-handoff cancellation (5 turns) surfaces to the operator.
 - **One diagnostics exception.** The repository forbids extension-host `console.*`, but
   `runtime-singletons.ts` emits `console.warn` on an exceptional re-registration path
   (`runtime-singletons.ts:76-90`).
+- **The date anchor is always on.** `before_agent_start` injects the current-date anchor on every
+  run; the extension's prompt injections are unconditional and no flag disables this one
+  (`index.ts:771`). An operator who wants no date in the system prompt cannot turn it off while the
+  extension is loaded.
 
 ## The drift plan
 
