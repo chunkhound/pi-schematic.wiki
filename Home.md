@@ -1,4 +1,4 @@
-<!-- wiki-provenance: code=ffcf88d wiki-parent=2df22ce -->
+<!-- wiki-provenance: code=ffcf88d -->
 Welcome to the pi-schematic wiki!
 
 ## Product Book
