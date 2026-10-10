@@ -32,7 +32,7 @@ silently dropped.
 
 **Evidence baselines.** The book and its contracts are at `pi-schematic` @ `ffcf88d`
 (`main`, 2026-10-07, v0.6.0). The wiki records its at-checksum with a single
-`<!-- wiki-provenance: code=<sha> wiki-parent=<sha> -->` marker on the [Home](Home) page.
+`<!-- wiki-provenance: code=<sha> -->` marker on the [Home](Home) page.
 Notebook claims -46…-49 use T08/T37; the fixture ledger head is T49. This is the pi-schematic
 analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 
