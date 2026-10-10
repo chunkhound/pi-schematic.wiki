@@ -2,13 +2,13 @@
 
 > **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
-A **Model Group** is a named delegation role. Its members are provider/model references that can be swapped without changing the workflow that names the role. Keeping the role separate from its members lets a saved prompt or a `spawn` call ask for "the review role" while the operator decides, in one place, which models fill it. A group also advertises the capabilities its members offer, so a delegated task can require what it needs and fail early when the role cannot supply it. This chapter covers how groups are named, stored, edited, and routed.
+A **Model Group** is a named delegation role. Its members are provider/model references that can be swapped without changing the workflow that names the role. Keeping the role separate from its members lets a saved prompt or a `spawn` call ask for "the review role" while the operator decides, in one place, which models fill it. A group also advertises the capabilities its members offer, so a delegated task can require what it needs and fail early when the role cannot supply it. This chapter covers how you name, store, edit, and route groups.
 
 ## 1. Names, scopes, and persistence
 
-A group name maps to a list of provider/model references, each optionally carrying its own thinking level. Names are addressed with leading and trailing whitespace trimmed, and a name that is empty after trimming is rejected.
+A group name maps to a list of provider/model references, each optionally carrying its own thinking level. The store trims leading and trailing whitespace from names and rejects a name that is empty after trimming.
 
-Groups live in one of two scopes. Global groups persist at `~/.pi/agent/pi-schematic/model-groups.json`, while project groups persist at `<cwd>/.pi/pi-schematic/model-groups.json`, using Pi's project config directory name. Both scopes use the same persisted shape: a version `2` document with a `groups` map. A project's groups are available only when the project is trusted; otherwise group access is global-only. When both scopes define the same name, the project group shadows the global group while an effective role is resolved. Saving a group writes a temporary JSON file and renames it into the selected scope's persistent path, so a reader never observes a half-written document.
+Groups live in one of two scopes. Global groups persist at `~/.pi/agent/pi-schematic/model-groups.json`, while project groups persist at `<cwd>/.pi/pi-schematic/model-groups.json`, using Pi's project config directory name. Both scopes use the same persisted shape: a version `2` document with a `groups` map. A project's groups are available only when the project is trusted; otherwise group access is global-only. When both scopes define the same name, the project group shadows the global group while the router resolves an effective role. Saving a group writes a temporary JSON file and renames it into the selected scope's persistent path, so a reader never observes a half-written document.
 
 ## 2. The `/model-groups` manager
 
@@ -22,30 +22,32 @@ Adding a member is a short walk through provider, model, and thinking selection.
 
 Capabilities describe what a group's members can accept or do. The production capability registry defines exactly one constraint type, `modalities`. Its vocabulary is `text`, `image`, and `reasoning`.
 
-A model's `text` and `image` capabilities follow its registry input modalities, and a model advertises `reasoning` when its registry entry carries `reasoning: true`. Without an override, a group's advertised capabilities are the union of its resolved members' modalities. An explicit override can narrow that set when a group is created or updated, but cannot add a modality that none of its members supports.
+A model's `text` and `image` capabilities follow its registry input modalities, and a model advertises `reasoning` when its registry entry carries `reasoning: true`. Without an override, a group's advertised capabilities are the union of its resolved members' modalities. An explicit override can narrow that set when you create or update a group, but cannot add a modality that none of its members supports.
 
-The manager's optional-media toggle edits image capability only: text is a required base when the members support it, and reasoning is not toggleable there. The add-model and member rows show compact `T`/`I` capability chips; reasoning is deliberately omitted from those media chips. The agent's own group guidance includes only effective group names and capabilities, not membership or thinking levels, while the interactive composer's `#`-prefixed group mention autocompletes effective names and shows model and thinking details.
+The manager's optional-media toggle edits image capability only: text is a required base when the members support it, and reasoning is not toggleable there. The add-model and member rows show compact `T`/`I` capability chips; the manager deliberately omits reasoning from those media chips. The agent's own group guidance includes only effective group names and capabilities, not membership or thinking levels, while the interactive composer's `#`-prefixed group mention autocompletes effective names and shows model and thinking details.
 
-Configuration is validated when it loads. Boot validation marks references that are missing from the registry, or that lack configured authentication, as unavailable, and notifies the operator when its warning counts are nonzero. Corrupt or schema-invalid JSON loads as an empty configuration for that scope, with a backup attempt and an operator warning.
+pi-schematic validates configuration on load. Boot validation marks references that are missing from the registry, or that lack configured authentication, as unavailable, and notifies the operator when its warning counts are nonzero. Corrupt or schema-invalid JSON loads as an empty configuration for that scope, with a backup attempt and an operator warning.
 
 ## 4. Routing a `spawn` through a group
 
-`spawn` accepts an optional exact group name; when the name is omitted, the child inherits the parent's model and thinking. Routing is by exact name, and the outcomes are deliberate. An unknown group name produces a visible fallback to the parent's model and thinking instead of selecting a different group. A known group with zero members fails before any child session is created, and so does a known group with no registry-resolved, authenticated, usable member.
+You can also name the role inline. Type `#group-name` in a message, and the agent reads the mention as a request to route the spawn through that exact group; type `#` and the composer autocompletes the effective group names with each candidate's model and thinking.
 
-When a group does have usable members, one is drawn uniformly by entry position on every spawn, so repeated calls can draw the same entry. A caller may declare requirements with `spawn.constraints.modalities`, which must be an object shaped `{ required: ["text", ...] }` rather than a bare array; unknown or invalid constraint keys and values are rejected. When capabilities are declared, the router preferentially samples usable members that satisfy the exact model requirement. A declared capability must pass both the group's effective capability ceiling and the selected model's own capability check, and failure occurs before the child is created.
+`spawn` accepts an optional exact group name; when you omit the name, the child inherits the parent's model and thinking. Routing is by exact name, and the outcomes are deliberate. An unknown group name produces a visible fallback to the parent's model and thinking instead of selecting a different group. A known group with zero members fails before creating any child session, and so does a known group with no registry-resolved, authenticated, usable member.
 
-Thinking is resolved alongside the model. A routed member's thinking override wins over both `spawn.thinking` and inherited thinking, and the result is clamped to that model's supported levels. The result identifies the route: a routed spawn shows `group → provider/model • thinking`, while an unknown group shows `group? fallback → provider/model • thinking`.
+When a group does have usable members, the router draws one uniformly by entry position on every spawn, so repeated calls can draw the same entry. A caller may declare requirements with `spawn.constraints.modalities`, which must be an object shaped `{ required: ["text", ...] }` rather than a bare array; `spawn` rejects unknown or invalid constraint keys and values. When the caller declares capabilities, the router preferentially samples usable members that satisfy the exact model requirement. A declared capability must pass both the group's effective capability ceiling and the selected model's own capability check, and the router fails before creating the child.
+
+The router resolves thinking alongside the model. A routed member's thinking override wins over both `spawn.thinking` and inherited thinking, and the router clamps the result to that model's supported levels. The result identifies the route: a routed spawn shows `group → provider/model • thinking`, while an unknown group shows `group? fallback → provider/model • thinking`.
 
 ## 5. Limits and failure modes
 
-Selection is per call: there is no weighting, no-repeat exclusion, health-based routing, retry or failover, and no selection optimizer (`model-groups/router.ts:129-135`, `spawn/index.ts:405-416`). An explicitly named group that lacks required capabilities must not be silently replaced by another role (`index.ts:459-462`). A stale non-empty override that lies entirely outside the currently supported union falls back to the member union and is flagged as stale; an explicitly empty override leaves supported text as the base (`model-groups/constraints/modalities.ts:43-69`). Unsupported future config versions are not loaded or overwritten by the manager (`model-groups/store.ts:123-139`, `model-groups/store.ts:234-249`). Routing uses the available model registry to choose a member, but a separately created child runtime can still reject the chosen model: routing does not provide an alternate model on that failure (`spawn/index.ts:488-494`). No confirmed unintended model-group behaviour has been identified from this baseline.
+Selection is per call: there is no weighting, no-repeat exclusion, health-based routing, retry or failover, and no selection optimizer (`model-groups/router.ts:129-135`, `spawn/index.ts:405-416`). Routing must not silently replace an explicitly named group that lacks required capabilities with another role (`index.ts:459-462`). For a stale non-empty override that lies entirely outside the currently supported union, the router falls back to the member union and flags the override as stale; an explicitly empty override leaves supported text as the base (`model-groups/constraints/modalities.ts:43-69`). The manager does not load or overwrite unsupported future config versions (`model-groups/store.ts:123-139`, `model-groups/store.ts:234-249`). Routing uses the available model registry to choose a member, but a separately created child runtime can still reject the chosen model: routing does not provide an alternate model on that failure (`spawn/index.ts:488-494`). No confirmed unintended model-group behaviour has been identified from this baseline.
 
 ## Appendix — baseline behaviour rows
 
 Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 
 <details>
-<summary><b>PB-GROUPS-01 … PB-GROUPS-44 — 44 atomic behaviour rows</b></summary>
+<summary><b>PB-GROUPS-01 … PB-GROUPS-45 — 45 atomic behaviour rows</b></summary>
 
 ### 1. Names, scopes, and persistence
 | ID | Behaviour | Evidence |
@@ -106,5 +108,6 @@ Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 | PB-GROUPS-42 | A declared capability must pass both the group's effective capability ceiling and the selected model's capability check; failure occurs before child creation. | `model-groups/router.ts:157-172`, `model-groups/router.ts:217-224`, `spawn/index.ts:405-410` |
 | PB-GROUPS-43 | A routed member's thinking override wins over `spawn.thinking` or inherited thinking; the result is clamped to that model's supported levels. | `spawn/index.ts:404-416`, `model-groups/router.ts:138-147` |
 | PB-GROUPS-44 | Routed spawn identity shows `group → provider/model • thinking`; unknown-group identity shows `group? fallback → provider/model • thinking`. | `spawn/renderer.ts:239-253` |
+| PB-GROUPS-45 | Mentioning `#group-name` in a message directs the agent to route the spawn through that exact group; the guidance reads the mention as the request and passes the exact name, with no fallback. | `index.ts:455-462` |
 
 </details>

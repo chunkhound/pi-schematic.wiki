@@ -2,7 +2,7 @@
 
 This area covers the Model Groups subsystem: registry-backed group definitions, their two storage
 scopes, the `/model-groups` TUI manager, the modality/constraint engine, spawn-time routing, and the
-`#group` autocomplete + agent guidance. Left-space IDs are `PB-GROUPS-01`…`PB-GROUPS-44` (44 rows).
+`#group` autocomplete + agent guidance. Left-space IDs are `PB-GROUPS-01`…`PB-GROUPS-45` (45 rows).
 Contracts are carried mainly by the dedicated fixture family T15–T24 (router, crud, constraints,
 modalities, modality lexicon, display, autocomplete, integration, TUI, frontmatter), with cross-area
 support from T01/T03 for spawn routing + identity and T48 for the compile-time type contract.
@@ -58,10 +58,11 @@ support from T01/T03 for spawn routing + identity and T48 for the compile-time t
 | PB-GROUPS-42 | A declared capability must pass both the group's effective ceiling and the selected model's check; failure occurs before child creation. | T15, T01 | ✅ asserted | T15 `"explicit override stays a subtractive ceiling even when a capable member exists"` (`missingFromGroup` set, `missingFromModel` empty); `spawn.test.ts — "executeSpawn propagates missing modalities before creating child work"` and `"registered spawn tool rejects missing modalities before creating child work"` (`sessionFactory`/factory not called). |
 | PB-GROUPS-43 | A routed member's thinking override wins over `spawn.thinking`/inherited; the result is clamped to the model's supported levels. | T01, T24 | ✅ asserted | `spawn.test.ts — "spawn execute composes Model Group routing with readonly child guards"` (group entry `low` beats requested `xhigh`); `model-group-frontmatter.test.ts — "model-group-only frontmatter applies and records the group's effective thinking"` (`"group thinking is clamped for the routed model"`). |
 | PB-GROUPS-44 | Routed identity shows `group → provider/model • thinking`; unknown-group identity shows `group? fallback → provider/model • thinking`. | T03 | ✅ asserted | `spawn-render.test.ts — "spawn result identity formats default routed and unknown fallback"` (`review → openai/gpt-routed • high`, `rev? fallback → openai/parent • medium`; controlled chars escaped). |
+| PB-GROUPS-45 | A `#group-name` mention directs the agent to route the spawn through that exact group (exact name, no fallback). | — | ⚠️ no test yet | No test asserts the `#group-name` sentence of `modelGroupsPromptSection` (`index.ts:455-462`); `model-groups-integration.test.ts` asserts only the section header, the `Available Model Groups: …` line, and `/constraints/`. A test would assert the guidance matches `/#group-name/` and the exact-name/no-fallback sentence. |
 
 ## Empty surfaces in this area
 
-None — every claim in this area has at least one representing fixture.
+No `PB-GROUPS` claim is entirely unrepresented except **PB-GROUPS-45** (`⚠️`): no test asserts the `#group-name` mention sentence in the agent guidance. The prompt-section test hangs on the header, the names list, and `/constraints/` only; it would be sealed by asserting the guidance matches `/#group-name/` together with the exact-name/no-fallback sentence.
 
 Partial surfaces (◐) and what would seal the missing portion:
 - **PB-GROUPS-02** — no independent assertion of the global config path literal; tests reuse `modelGroupsPath("global", …)`. Seal by asserting the home-rooted path equals `~/.pi/agent/pi-schematic/model-groups.json`.
@@ -73,4 +74,4 @@ Partial surfaces (◐) and what would seal the missing portion:
 
 | Claims | Junction rows | ✅ | ◐ | ⚠️ |
 |---:|---:|---:|---:|---:|
-| 44 | 47 | 43 | 4 | 0 |
+| 45 | 48 | 43 | 4 | 1 |

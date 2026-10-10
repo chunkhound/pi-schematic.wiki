@@ -43,7 +43,7 @@ analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 | [Spec2Contract-Spawn](Spec2Contract-Spawn) | [Product-Book-Spawn](Product-Book-Spawn) | `PB-SPAWN-nn` | 45 |
 | [Spec2Contract-Notebook](Spec2Contract-Notebook) | [Product-Book-Notebook](Product-Book-Notebook) | `PB-NOTEBOOK-nn` | 49 |
 | [Spec2Contract-Handoff](Spec2Contract-Handoff) | [Product-Book-Handoff](Product-Book-Handoff) | `PB-HANDOFF-nn` | 46 |
-| [Spec2Contract-Model-Groups](Spec2Contract-Model-Groups) | [Product-Book-Model-Groups](Product-Book-Model-Groups) | `PB-GROUPS-nn` | 44 |
+| [Spec2Contract-Model-Groups](Spec2Contract-Model-Groups) | [Product-Book-Model-Groups](Product-Book-Model-Groups) | `PB-GROUPS-nn` | 45 |
 | [Spec2Contract-Readonly](Spec2Contract-Readonly) | [Product-Book-Readonly](Product-Book-Readonly) | `PB-READONLY-nn` | 45 |
 | [Spec2Contract-Workflows](Spec2Contract-Workflows) | [Product-Book-Workflows](Product-Book-Workflows) | `PB-WORKFLOW-nn` | 39 |
 | [Spec2Contract-TUI](Spec2Contract-TUI) | [Product-Book-TUI](Product-Book-TUI) | `PB-TUI-nn` | 45 |
@@ -120,16 +120,16 @@ intentional joins.
 | [Spawn](Spec2Contract-Spawn) | [Product-Book-Spawn](Product-Book-Spawn) | 45 | 49 | 41 | 7 | 1 | 37 / 7 / 1 |
 | [Notebook](Spec2Contract-Notebook) | [Product-Book-Notebook](Product-Book-Notebook) | 49 | 52 | 40 | 11 | 1 | 37 / 11 / 1 |
 | [Handoff](Spec2Contract-Handoff) | [Product-Book-Handoff](Product-Book-Handoff) | 46 | 49 | 42 | 4 | 3 | 39 / 4 / 3 |
-| [Model-Groups](Spec2Contract-Model-Groups) | [Product-Book-Model-Groups](Product-Book-Model-Groups) | 44 | 47 | 43 | 4 | 0 | 40 / 4 / 0 |
+| [Model-Groups](Spec2Contract-Model-Groups) | [Product-Book-Model-Groups](Product-Book-Model-Groups) | 45 | 48 | 43 | 4 | 1 | 40 / 4 / 1 |
 | [Readonly](Spec2Contract-Readonly) | [Product-Book-Readonly](Product-Book-Readonly) | 45 | 49 | 43 | 2 | 4 | 39 / 2 / 4 |
 | [Workflows](Spec2Contract-Workflows) | [Product-Book-Workflows](Product-Book-Workflows) | 39 | 42 | 33 | 2 | 7 | 30 / 2 / 7 |
 | [TUI](Spec2Contract-TUI) | [Product-Book-TUI](Product-Book-TUI) | 45 | 46 | 29 | 13 | 4 | 28 / 13 / 4 |
 | [Watchdog](Spec2Contract-Watchdog) | [Product-Book-Watchdog](Product-Book-Watchdog) | 45 | 46 | 23 | 17 | 6 | 22 / 17 / 6 |
 | [Lifecycle](Spec2Contract-Lifecycle) | [Product-Book-Lifecycle](Product-Book-Lifecycle) | 45 | 68 | 58 | 1 | 9 | 35 / 1 / 9 |
-| **Total** | — | **403** | **448** | **352** | **61** | **35** | **307 / 61 / 35** |
-**Derived claim-level total:** 403 claims = **307 ✅ / 61 ◐ / 35 ⚠️**. The `⚠️` count is inflated by
+| **Total** | — | **404** | **449** | **352** | **61** | **36** | **307 / 61 / 36** |
+**Derived claim-level total:** 404 claims = **307 ✅ / 61 ◐ / 36 ⚠️**. The `⚠️` count is inflated by
 the derive rule (any unrepresented aspect marks the whole claim); most such claims also have
-`✅` aspects. Per-row totals are 448 rows = **352 ✅ / 61 ◐ / 35 ⚠️**.
+`✅` aspects. Per-row totals are 449 rows = **352 ✅ / 61 ◐ / 36 ⚠️**.
 
 ## Registered fixtures with no book-claim destination
 
