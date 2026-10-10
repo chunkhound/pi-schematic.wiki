@@ -6,14 +6,14 @@ routing and capability gating, child tool/notebook inheritance, abort/invalidati
 result/stat/identity surfacing. Its contracts are carried primarily by the spawn fixtures
 (T01–T07), with the routing and modality rows genuinely sealed by the Model-Groups fixtures
 (T15, T17, T18) and the readonly, state, render-snapshot and e2e fixtures (T28, T37, T43, T45,
-T47) corroborating the corresponding surfaces. Rows with several distinct contract surfaces are
+T47, T49) corroborating the corresponding surfaces. Rows with several distinct contract surfaces are
 split and the `aspect` is named in Notes.
 
 ## Junction rows
 
 | Claim ID | Assertion (terse) | Fixture(s) | Status | Notes |
 |---|---|---|---|---|
-| PB-SPAWN-01 | spawn tool is registered and executable | T01, T05, T47 | ✅ asserted | `spawn.test.ts — "registerSpawnTool registers a tool with correct name and metadata"` (name `spawn`, label, description, renderShell self); `spawn-after-handoff.test.ts — "spawn tool execute succeeds after handoff module initialization"`; `basic.test.ts — "host starts and extension registers"` lists the spawn tool. |
+| PB-SPAWN-01 | spawn tool is registered and executable | T01, T05, T49 | ✅ asserted | `spawn.test.ts — "registerSpawnTool registers a tool with correct name and metadata"` (name `spawn`, label, description, renderShell self); `spawn-after-handoff.test.ts — "spawn tool execute succeeds after handoff module initialization"`; `real-host.test.ts — "host starts and extension registers"` lists the spawn tool. |
 | PB-SPAWN-02 | `prompt` is a required string | T01, T06 | ◐ partly asserted | String form exercised: `spawn.test.ts — "spawn tool schema validates constraints via Value.Check"` accepts `{prompt:"Do the task"}`; `spawn-runtime-compatibility.test.ts — "spawn accepts max thinking parameter in schema"`. Missing portion: no test omits `prompt` and asserts the schema/`execute` rejects it as required. |
 | PB-SPAWN-03 | `group` optionally names a Model Group | T01, T15 | ✅ asserted | `spawn.test.ts — "spawn execute composes Model Group routing with readonly child guards"` (group `review` routes); `"spawn accepts max thinking parameter in schema"` accepts `{prompt}` with group omitted; `model-groups-router.test.ts — "omitted and unknown groups inherit parent route with fallback metadata"`. |
 | PB-SPAWN-04 | `constraints` optional JSON object, not string/array | T01 | ✅ asserted | `spawn.test.ts — "spawn requirements validate the canonical envelope and keep its shape"` (stringified constraints and bare-array modality both throw); `"spawn tool schema validates constraints via Value.Check"` rejects stringified and bare-array forms and accepts an omitted `constraints`. |

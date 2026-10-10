@@ -1,6 +1,6 @@
 # Model Groups — Roles Independent of Providers
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
 A **Model Group** is a named delegation role. Its members are provider/model references that can be swapped without changing the workflow that names the role. Keeping the role separate from its members lets a saved prompt or a `spawn` call ask for "the review role" while the operator decides, in one place, which models fill it. A group also advertises the capabilities its members offer, so a delegated task can require what it needs and fail early when the role cannot supply it. This chapter covers how groups are named, stored, edited, and routed.
 

@@ -1,6 +1,6 @@
 # TUI & Observability
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
 Pi is a terminal coding agent; pi-schematic is an extension that adds session tooling to it. Most of that tooling is felt through Pi's terminal interface (its **TUI**): a status bar reporting the state of the session, slash commands that open small overlays, and a live view of any child agent the parent delegates to. This chapter covers the status bar and its pressure cues, the commands and overlays, live rendering of a spawned child, inline tool output, and how the interface stays safe and responsive under load. The behaviour rows behind the prose are collected verbatim in the appendix.
 

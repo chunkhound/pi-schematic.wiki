@@ -1,6 +1,6 @@
 # Workflows — Repeat the Procedure, Not the Steering
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
 A workflow is a reusable procedure saved for Pi, the coding-agent environment in which pi-schematic runs. Instead of restating the same instructions and settings in a conversation, a team can keep them with a prompt or skill and invoke them by name. The procedure can accept one supplied argument, while its frontmatter—the metadata at the top of its file—can attach model-selection, thinking, and readonly policy to that invocation.
 

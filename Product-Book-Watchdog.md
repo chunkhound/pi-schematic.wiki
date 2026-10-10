@@ -1,6 +1,6 @@
 # Context Awareness — Advisory Pressure & the Primacy Zone
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
 Pi is a coding-agent harness; `pi-schematic` is an extension that adds context-management primitives. A coding agent works inside a **context window** — the fixed budget of tokens the model can consider at once — and pi-schematic treats roughly the first 30% as the **primacy zone**, the region the model uses most reliably. Because agents can degrade well before the window is full, the system keeps telling the agent how much pressure it is under, so it can decide when to delegate, hand off, or continue.
 

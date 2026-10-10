@@ -1,6 +1,6 @@
 # Handoff — Deliberate Context Boundaries
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
 A long Pi coding-agent conversation can become crowded with old tool results and past decisions. Handoff is pi-schematic’s deliberate restart: it replaces the working transcript with a small continuation frame while keeping selected notebook pages for the same work stream. Unlike automatic compaction near a token limit, it separates the next instruction, reusable knowledge, and immediate context before the cut.
 

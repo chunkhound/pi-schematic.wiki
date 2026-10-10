@@ -1,6 +1,6 @@
 # Install, Lifecycle & Compatibility
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `238d5d9` (`main`, 2026-10-06).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `ffcf88d` (`main`, 2026-10-07).
 
 pi-schematic is an extension for Pi, a coding-agent application. This chapter follows the extension from installation through the events that occur while a Pi session runs, then describes how its short-lived state and configuration behave across resumes and branches. It also marks the runtime, routing, and historical boundaries that matter when using an existing setup.
 

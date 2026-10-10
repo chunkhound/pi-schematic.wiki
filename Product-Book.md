@@ -6,7 +6,7 @@
 
 This book explains `pi-schematic` as a product: what problem it solves, what an operator and
 their agent can do with it, and where its edges are. It is built from **`pi-schematic` @
-`238d5d9`** (`main`, 2026-10-06, package version `0.6.0`). Every factual statement is tied to that
+`ffcf88d`** (`main`, 2026-10-07, package version `0.6.0`). Every factual statement is tied to that
 revision. The chapters are written for an intelligent reader who is new to the
 project and possibly new to Pi, and each one ends with a collapsed list of the exact behaviours
 it describes, so the same text serves both a first read and later change work.

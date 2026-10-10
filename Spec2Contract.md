@@ -3,7 +3,7 @@
 This is the **canonical junction between two spaces** — not a second product specification.
 **Left space:** the published [Product Book](Product-Book) claims, referenced by stable claim ID
 `PB-<AREA>-<nn>`. **Right space:** the **contracts registry** directly below, referenced by fixture
-id (`T01`…`T48`). Each junction row associates one claim ID (optionally through an `aspect`) with
+id (`T01`…`T49`). Each junction row associates one claim ID (optionally through an `aspect`) with
 fixture id(s) and carries the status payload and notes. The junction lives in one index page (this
 one) plus nine per-area pages, one per book chapter.
 
@@ -12,11 +12,11 @@ carries only stable claim IDs and contains no status markers. A materialized tes
 for its pair; this junction is the sole coverage record.
 
 **Materialization rule.** Every fixture in the registry is a test that **already exists** in the
-repository at `pi-schematic` @ `238d5d9`. This junction records which existing test represents
+repository at `pi-schematic` @ `ffcf88d`. This junction records which existing test represents
 which book claim; it does not add, plan, modify or remove tests. No implementation or new
 coverage is claimed here.
 
-**Allocation ledger.** Ledger head = **T48** (`tests/typecheck/`, the compile-only contract).
+**Allocation ledger.** Ledger head = **T49** (`tests/e2e/real-host.test.ts`, the real-host RPC suite).
 Fixture IDs are allocated sequentially in registry reading order, are never renumbered or reused,
 and a future fixture takes the next sequential number. **Tombstones: none.**
 
@@ -30,10 +30,10 @@ claim status is derived from all of its rows (any `⚠️` row ⇒ `⚠️`; els
 `✅`). Adding an aspect never invents a product promise; uncovered surfaces are marked, never
 silently dropped.
 
-**Evidence baselines.** The book and its contracts are at `pi-schematic` @ `238d5d9`
-(`main`, 2026-10-06, v0.6.0). The wiki records its at-checksum with a single
+**Evidence baselines.** The book and its contracts are at `pi-schematic` @ `ffcf88d`
+(`main`, 2026-10-07, v0.6.0). The wiki records its at-checksum with a single
 `<!-- wiki-provenance: code=<sha> wiki-parent=<sha> -->` marker on the [Home](Home) page.
-Notebook claims -46…-49 use T08/T37; the fixture ledger head is T48. This is the pi-schematic
+Notebook claims -46…-49 use T08/T37; the fixture ledger head is T49. This is the pi-schematic
 analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 
 ## Page tree
@@ -54,7 +54,7 @@ analogue of the reference junction `grzegorznowak/pi-cure-light-census#3`.
 
 Canonical per-fixture registry for this junction. Every fixture id cited on any area page resolves
 to a row here. `State` values as in the reference: `materialized` (test on disk) · `planned` ·
-`approved-unimplemented` · `registered-new` · `absorbed`. **All 48 rows are `materialized`.**
+`approved-unimplemented` · `registered-new` · `absorbed`. **All 49 rows are `materialized`.**
 
 | ID | One-line intent | Owning book area | Materialization target | State |
 |---|---|---|---|---|
@@ -104,10 +104,11 @@ to a row here. `State` values as in the reference: `materialized` (test on disk)
 | T44 | context indicator tones, notebook/readonly/topic status, warning widget | TUI | `tests/unit/tui-indicators.test.ts` | materialized |
 | T45 | snapshot goldens for spawn/nested/context-indicator rendering | TUI/Spawn | `tests/unit/render-snapshots.test.ts` | materialized |
 | T46 | context watchdog bands, nudges, handoff cancellation, readonly nudges | Watchdog | `tests/unit/watchdog.test.ts` | materialized |
-| T47 | in-process + PTY end-to-end host/extension workflow | Lifecycle/all | `tests/e2e/basic.test.ts` | materialized |
+| T47 | line-host end-to-end: headless mode, unavailable context usage, stale compaction after tree navigation, spawn without model infrastructure, line-protocol errors | Lifecycle/all | `tests/e2e/basic.test.ts` | materialized |
 | T48 | compile-time type contract (tsc --noEmit; not a runtime test) | Lifecycle | `tests/typecheck/` | materialized |
+| T49 | real pi CLI over RPC: notebook, topic, handoff, recovery, session-tree, readonly | Lifecycle/all | `tests/e2e/real-host.test.ts` | materialized |
 Snapshots used by T45: `tests/snapshots/{spawn-call-collapsed,spawn-call-long,spawn-result-success,spawn-result-error,spawn-result-aborted,nested-collapsed-running,nested-collapsed-success,nested-expanded,indicator-30,indicator-50,indicator-70}.txt`.
-Helpers, not fixtures: `tests/unit/helpers.ts`, `tests/unit/test-host.ts`, `tests/test-utils.ts`, `tests/e2e/pty-harness.ts`, `tests/e2e/test-host.ts`, `tests/unit/model-groups-helpers.ts`, `tests/unit/*fixture.ts`.
+Helpers, not fixtures: `tests/unit/helpers.ts`, `tests/unit/test-host.ts`, `tests/test-utils.ts`, `tests/e2e/pty-harness.ts`, `tests/e2e/test-host.ts`, `tests/e2e/real-host.ts`, `tests/e2e/real-host-probe.ts`, `tests/e2e/real-host-protocol.ts`, `tests/unit/model-groups-helpers.ts`, `tests/unit/*fixture.ts`.
 
 ## Coverage rollup (derived; not junction rows)
 
@@ -162,7 +163,7 @@ junction rows.
 ## Method and design choices for this junction
 
 - **Fixture granularity = one test file.** A fixture is one `tests/unit/*.test.ts` or
-  `tests/e2e/basic.test.ts` file. Named test cases (from `describe`/`test`/`it` titles) are cited in
+  `tests/e2e/*.test.ts` file. Named test cases (from `describe`/`test`/`it` titles) are cited in
   the Notes column so each pair is verifiable. Snapshot `.txt` files are data of T45, not separate
   fixtures. Helper/fixture modules are not fixtures.
 - **`tests/typecheck/` is registered as T48** — a compile-only contract exercised by `npm run
