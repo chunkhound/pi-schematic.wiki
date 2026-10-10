@@ -34,7 +34,7 @@ Notebook, readonly, and handoff state are held together for the loaded session, 
 
 A resume, or choosing a branch through `/tree`, rebuilds pages from the active session branch. Different branches can therefore show different notebook contents. Readonly has the same branch-aware persistence: `pi-schematic-readonly` custom entries record toggles, and the last entry on the active branch determines the restored posture. If there is no branch entry on resume, readonly falls back to the `--readonly` flag.
 
-The handoff payload is likewise persisted with its compaction entry rather than merely held in memory. A branch change can abandon local pending work, but the saved payload gives the extension enough information to assess a later recovery. The practical result is continuity within one work stream without claiming durable, cross-project memory.
+pi-schematic likewise persists the handoff payload with its compaction entry rather than merely holding it in memory. A branch change can abandon local pending work, but the saved payload gives the extension enough information to assess a later recovery. The practical result is continuity within one work stream without claiming durable, cross-project memory.
 
 ## 5. Compatibility limits and the rename boundary
 
@@ -42,7 +42,7 @@ Frontmatter's interactive selection rules have important limits. A known spawn g
 
 A child returns a condensed result in a separate context and cannot call `spawn` or `handoff`. It has no worktree isolation or per-child granular tool policy. Persisted, environment-based, and extension-rediscoverable provider or authentication setup can reach its child-owned runtime, but parent-only transient credentials and in-memory model-catalog edits may not; failure is explicit instead of silently choosing another model.
 
-Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, repository, configuration directory, session custom-entry keys, and TUI keys changed to the `pi-schematic` name and prefix. Old `pi-agenticoding` sessions and configuration files are not migrated, so an operator moving from that name must treat the new configuration locations and session state as separate.
+Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, repository, configuration directory, session custom-entry keys, and TUI keys changed to the `pi-schematic` name and prefix. pi-schematic does not migrate old `pi-agenticoding` sessions and configuration files, so an operator moving from that name must treat the new configuration locations and session state as separate.
 
 ## Appendix — baseline behaviour rows
 <details>

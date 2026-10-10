@@ -119,10 +119,10 @@ creates cache-aware boundaries, but it does not configure provider cache lifetim
 The notebook is branch- and work-stream-scoped, survives handoff, and clears with `/new` — it is
 memory for this task, not forever memory. Handoff can transactionally discard stale pages.
 
-Readonly is a **coding guardrail, not a hardened security boundary**. Write and edit are blocked
-everywhere; shell commands are classified and, on macOS and Linux, additionally sandboxed at the
-OS level when the sandbox binary is present. Windows has no syscall-level sandbox and is
-classifier-only. Interpreters and piped indirection can bypass classification.
+Readonly is a **coding guardrail, not a hardened security boundary**. Readonly blocks write and
+edit everywhere; the shell guard classifies shell commands and, on macOS and Linux, additionally
+sandboxes them at the OS level when the sandbox binary is present. Windows has no syscall-level
+sandbox and is classifier-only. Interpreters and piped indirection can bypass classification.
 
 ## Honest caveats and open questions
 

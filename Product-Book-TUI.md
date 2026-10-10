@@ -24,7 +24,7 @@ The operator drives the product with slash commands. `/notebook <topic>` sets a 
 
 ## 4. The Model Groups manager
 
-Model Groups map semantic roles to replaceable provider/model pools. `/model-groups` opens its manager only in TUI mode; RPC mode is rejected with `/model-groups requires TUI mode`. The list shows boot-validation counts and marks any group with visible degraded, unavailable, override, or capability warnings. The operator can add a group, and is asked to confirm before a selected group is deleted. Adding a model walks through provider, then a searchable model list, then thinking level; the picker offers only authenticated models.
+Model Groups map semantic roles to replaceable provider/model pools. `/model-groups` opens its manager only in TUI mode; RPC mode is rejected with `/model-groups requires TUI mode`. The list shows boot-validation counts and marks any group with visible degraded, unavailable, override, or capability warnings. The operator can add a group, and the manager asks for confirmation before deleting a selected group. Adding a model walks through provider, then a searchable model list, then thinking level; the picker offers only authenticated models.
 
 ## 5. Watching a spawned child work
 
@@ -32,7 +32,7 @@ Model Groups map semantic roles to replaceable provider/model pools. `/model-gro
 
 Expanding renders the child's full message-component history, indented by four spaces. Once a child's first result renders, the parent owns its live view; disposing the parent session aborts and cleans up a still-running child. The view re-renders when terminal width, expanded state, or image-display setting changes, and otherwise reuses its cache.
 
-Responsiveness is deliberate. Bursty streaming updates are batched and drawn at roughly 30 FPS, so high-frequency output does not stall the parent TUI; only the newest streaming state is kept until the next frame, and a failed render is retried later. Malformed child events, missing tool definitions, and failed child-event subscriptions degrade the display rather than crashing the parent.
+Responsiveness is deliberate. The spawn renderer batches and draws bursty streaming updates at roughly 30 FPS, so high-frequency output does not stall the parent TUI; it keeps only the newest streaming state until the next frame and retries a failed render later. Malformed child events, missing tool definitions, and failed child-event subscriptions degrade the display rather than crashing the parent.
 
 ## 6. Inline tool output and diagnostics
 
@@ -42,7 +42,7 @@ Diagnostics are not silent. Model Group configuration and boot-validation proble
 
 ## 7. Limits, edge cases, and known gaps
 
-Some behaviours are scoped to an attached UI or to a display layer. The high-usage widget disappears below 70% or when usage cannot be normalised. `/notebook` and the readonly toggle are no-ops without an attached UI, and `/model-groups` rejects RPC use. The 500-character cap applies to the overlay display, not the stored page or a read result. In spawn rendering only the newest streaming state is kept until the next frame and a failed render is retried later; cleanup failures are surfaced as a TUI error when a UI is available.
+Some behaviours are scoped to an attached UI or to a display layer. The high-usage widget disappears below 70% or when usage cannot be normalised. `/notebook` and the readonly toggle are no-ops without an attached UI, and `/model-groups` rejects RPC use. The 500-character cap applies to the overlay display, not the stored page or a read result. The spawn renderer keeps only the newest streaming state until the next frame and retries a failed render later; pi-schematic surfaces cleanup failures as a TUI error when a UI is available.
 
 One behaviour sits outside the baseline rows and is recorded as a known gap rather than a contract: `runtime-singletons.ts` calls `console.warn` when replacing singletons while a write lock has pending operations. Because extension-host `console.*`/stderr output can corrupt Pi's ANSI rendering, this path can visibly corrupt the UI. It is exceptional (test harness / late re-registration), so production exposure is low.
 
