@@ -1,6 +1,6 @@
 # Spawn — Delegation in Clean Contexts
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `36bd569` (`main`, 2026-10-12).
 
 A Pi coding agent can hand a focused task to a child agent through `spawn`, then receive a concise result back in its own conversation. The child works in a separate context rather than carrying the parent's full transcript, while retaining the tools and working directory needed to do the task. Delegation can also choose a model suited to the task and require particular capabilities before work begins. The [live display of child activity](Product-Book-TUI) is covered in the TUI chapter.
 
@@ -48,7 +48,7 @@ Even a concise report has a hard display limit: child result text is restricted 
 | PB-SPAWN-07 | `thinking` optionally accepts `off`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. | `spawn/index.ts:316-322` |
 | PB-SPAWN-08 | The child's task prompt asks for a concise final result under 2000 lines / 50 KB. | `spawn/index.ts:449-460` |
 | PB-SPAWN-09 | Each child starts in an in-memory session with its own context, not the parent's transcript. | `spawn/index.ts:449-460`, `spawn/index.ts:485-492` |
-| PB-SPAWN-10 | Without a group, the child uses the parent's public model. | `model-groups/router.ts:109-118`, `model-groups/router.ts:201-211` |
+| PB-SPAWN-10 | Without a group, the child uses the parent's public model. | `model-groups/router.ts:110-119`, `model-groups/router.ts:202-212` |
 | PB-SPAWN-11 | Without a group, the child uses the explicit `thinking` level if supplied, otherwise the parent's current thinking level. | `spawn/index.ts:401-412`, `spawn/index.ts:679-689` |
 | PB-SPAWN-12 | The child starts in the parent's working directory. | `spawn/index.ts:485-491` |
 | PB-SPAWN-13 | The child inherits active parent tools registered and executable in its session, including eligible MCP/extension tools. | `spawn/index.ts:225-241`, `spawn/index.ts:464-466` |
@@ -58,20 +58,20 @@ Even a concise report has a hard display limit: child result text is restricted 
 | PB-SPAWN-17 | Children cannot invoke `handoff`. | `spawn/index.ts:231-240`, `spawn/index.ts:284-286` |
 | PB-SPAWN-18 | Under parent readonly posture, child `write` and `edit` tools are unavailable. | `spawn/index.ts:243-252`, `spawn/index.ts:483` |
 | PB-SPAWN-19 | Under parent readonly posture, the child's `bash` tool uses the readonly guard. | `spawn/index.ts:254-278`, `spawn/index.ts:476-483` |
-| PB-SPAWN-20 | A named group is looked up by its exact name after trimming surrounding whitespace. | `model-groups/router.ts:201-211` |
-| PB-SPAWN-21 | A known group selects only registry-resolved members with configured authentication. | `model-groups/router.ts:120-127`, `model-groups/router.ts:212-217` |
-| PB-SPAWN-22 | Selection is uniform across the eligible member entries, with no no-repeat rule between calls. | `model-groups/router.ts:129-135` |
-| PB-SPAWN-23 | When requirements are declared, selection preferentially draws only from usable members satisfying them. | `model-groups/router.ts:129-134` |
-| PB-SPAWN-24 | A selected group entry's thinking level overrides explicitly supplied or inherited thinking, and is clamped to its model. | `model-groups/router.ts:138-147`, `spawn/index.ts:404-412` |
-| PB-SPAWN-25 | An unknown group falls back visibly to the parent's model and thinking. | `model-groups/router.ts:201-211`, `spawn/renderer.ts:239-252` |
-| PB-SPAWN-26 | A known group with zero model entries fails with a group-specific error. | `model-groups/router.ts:32-34`, `model-groups/router.ts:212-215` |
-| PB-SPAWN-27 | A known group with no configured/authenticated usable entries fails rather than falling back. | `model-groups/router.ts:33-34`, `model-groups/router.ts:214-216` |
+| PB-SPAWN-20 | A named group is looked up by its exact name after trimming surrounding whitespace. | `model-groups/router.ts:202-212` |
+| PB-SPAWN-21 | A known group selects only registry-resolved members with configured authentication. | `model-groups/router.ts:121-128`, `model-groups/router.ts:213-218` |
+| PB-SPAWN-22 | Selection is uniform across the eligible member entries, with no no-repeat rule between calls. | `model-groups/router.ts:130-136` |
+| PB-SPAWN-23 | When requirements are declared, selection preferentially draws only from usable members satisfying them. | `model-groups/router.ts:130-135` |
+| PB-SPAWN-24 | A selected group entry's thinking level overrides explicitly supplied or inherited thinking, and is clamped to its model. | `model-groups/router.ts:139-148`, `spawn/index.ts:404-412` |
+| PB-SPAWN-25 | An unknown group falls back visibly to the parent's model and thinking. | `model-groups/router.ts:202-212`, `spawn/renderer.ts:239-252` |
+| PB-SPAWN-26 | A known group with zero model entries fails with a group-specific error. | `model-groups/router.ts:33-35`, `model-groups/router.ts:213-216` |
+| PB-SPAWN-27 | A known group with no configured/authenticated usable entries fails rather than falling back. | `model-groups/router.ts:34-35`, `model-groups/router.ts:215-217` |
 | PB-SPAWN-28 | By default, group modalities are derived from the union of member capabilities. | `model-groups/constraints/modalities.ts:39-56` |
 | PB-SPAWN-29 | An explicit group modality override may narrow supported modalities but cannot add unsupported ones. | `model-groups/constraints/modalities.ts:39-70`, `model-groups/constraints/modalities.ts:78-80` |
-| PB-SPAWN-30 | Declared capability requirements are checked against both the group's effective capabilities and the selected model. | `model-groups/router.ts:160-172`, `model-groups/router.ts:218-223` |
-| PB-SPAWN-31 | Without a known group, declared requirements are still checked against the inherited parent model. | `model-groups/router.ts:160-172`, `model-groups/router.ts:201-223` |
+| PB-SPAWN-30 | Declared capability requirements are checked against both the group's effective capabilities and the selected model. | `model-groups/router.ts:161-173`, `model-groups/router.ts:219-224` |
+| PB-SPAWN-31 | Without a known group, declared requirements are still checked against the inherited parent model. | `model-groups/router.ts:161-173`, `model-groups/router.ts:202-224` |
 | PB-SPAWN-32 | Unknown constraint keys and malformed requirement values fail before a child starts. | `spawn/index.ts:360-375`, `spawn/index.ts:404-414`, `spawn/index.ts:485-492` |
-| PB-SPAWN-33 | Unmet modality requirements fail before child creation, reporting what's missing from the group and/or model. | `model-groups/router.ts:35-42`, `model-groups/router.ts:175-195`, `spawn/index.ts:405-414` |
+| PB-SPAWN-33 | Unmet modality requirements fail before child creation, reporting what's missing from the group and/or model. | `model-groups/router.ts:36-43`, `model-groups/router.ts:176-196`, `spawn/index.ts:405-414` |
 | PB-SPAWN-34 | The selected public model is passed to a child-owned runtime; a child-runtime resolution failure does not trigger another model selection. | `spawn/index.ts:405-415`, `spawn/index.ts:485-492` |
 | PB-SPAWN-35 | The child result uses text from the most recent assistant message containing text, not the child's full transcript. | `spawn/shared.ts:32-45`, `spawn/index.ts:568-608` |
 | PB-SPAWN-36 | The result carries the effective child thinking level, outcome, and truncation flag. | `spawn/index.ts:493-496`, `spawn/index.ts:591-604` |

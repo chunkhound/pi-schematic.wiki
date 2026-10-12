@@ -1,6 +1,6 @@
 # Model Groups — Roles Independent of Providers
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `36bd569` (`main`, 2026-10-12).
 
 A **Model Group** is a named delegation role. Its members are provider/model references that can be swapped without changing the workflow that names the role. Keeping the role separate from its members lets a saved prompt or a `spawn` call ask for "the review role" while the operator decides, in one place, which models fill it. A group also advertises the capabilities its members offer, so a delegated task can require what it needs and fail early when the role cannot supply it. This chapter covers how you name, store, edit, and route groups.
 
@@ -16,7 +16,7 @@ Groups live in one of two scopes. Global groups persist at `~/.pi/agent/pi-schem
 
 Selecting `+ Add group` creates an empty group immediately, defaulting to project scope in a trusted project and to global scope otherwise. The editor can later move a group between the project and global locations. Selecting the Name row activates an inline group-name input, and committing it renames the persisted group.
 
-Adding a member is a short walk through provider, model, and thinking selection. The model picker offers only models that are available in the registry with configured authentication, and its search covers the complete results for the selected provider, matching on model ID, provider, provider/ID, or display name. It shows ten model rows at a time without limiting the underlying search results to ten. Each member's thinking level is either `inherit` or a level its selected model supports. The edit-model screen lets the operator change that thinking level or remove the member. Deleting a whole group requires choosing `Delete group` rather than the default `Keep group`; deleting a group in one scope leaves a same-named group in the other scope intact. Group rows summarize their scope, member count, thinking selections, capability letters, and any applicable validation warnings.
+Adding a member is a short walk through provider, model, and thinking selection. The model picker offers only models that are available in the registry with configured authentication, and its search covers the complete results for the selected provider, matching on model ID, provider, provider/ID, or display name. It shows ten model rows at a time without limiting the underlying search results to ten. The thinking options the manager offers for a member are `inherit`, the levels the screen derives for the member's selected model, and the member's stored level when it falls outside that set; the screen offers no `off` level for a model that does not reason. The edit-model screen opens with the cursor on the member's configured level and marks that row `✓ current`, so pressing Enter preserves the setting. A stored level the screen does not offer — a level the model no longer lists, `off` on a model that does not reason, or any level when the model is not in the registry — stays visible as its own row immediately after `inherit`, marked `⚠ current, unavailable`, and survives unless the operator deliberately chooses another option. The same screen removes the member. Deleting a whole group requires choosing `Delete group` rather than the default `Keep group`; deleting a group in one scope leaves a same-named group in the other scope intact. Group rows summarize their scope, member count, thinking selections, capability letters, and any applicable validation warnings.
 
 ## 3. Capabilities and how they are derived
 
@@ -40,44 +40,44 @@ The router resolves thinking alongside the model. A routed member's thinking ove
 
 ## 5. Limits and failure modes
 
-Selection is per call: there is no weighting, no-repeat exclusion, health-based routing, retry or failover, and no selection optimizer (`model-groups/router.ts:129-135`, `spawn/index.ts:405-416`). Routing must not silently replace an explicitly named group that lacks required capabilities with another role (`index.ts:460-463`). For a stale non-empty override that lies entirely outside the currently supported union, the router falls back to the member union and flags the override as stale; an explicitly empty override leaves supported text as the base (`model-groups/constraints/modalities.ts:43-69`). The manager does not load or overwrite unsupported future config versions (`model-groups/store.ts:123-139`, `model-groups/store.ts:234-249`). Routing uses the available model registry to choose a member, but a separately created child runtime can still reject the chosen model: routing does not provide an alternate model on that failure (`spawn/index.ts:488-494`). No confirmed unintended model-group behaviour has been identified from this baseline.
+Selection is per call: there is no weighting, no-repeat exclusion, health-based routing, retry or failover, and no selection optimizer (`model-groups/router.ts:130-136`, `spawn/index.ts:405-416`). Routing must not silently replace an explicitly named group that lacks required capabilities with another role (`index.ts:461-464`). For a stale non-empty override that lies entirely outside the currently supported union, the router falls back to the member union and flags the override as stale; an explicitly empty override leaves supported text as the base (`model-groups/constraints/modalities.ts:43-69`). The manager does not load or overwrite unsupported future config versions (`model-groups/store.ts:124-140`, `model-groups/store.ts:235-250`). Routing uses the available model registry to choose a member, but a separately created child runtime can still reject the chosen model: routing does not provide an alternate model on that failure (`spawn/index.ts:488-494`). No confirmed unintended model-group behaviour has been identified from this baseline.
 
 ## Appendix — baseline behaviour rows
 
 Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 
 <details>
-<summary><b>PB-GROUPS-01 … PB-GROUPS-45 — 45 atomic behaviour rows</b></summary>
+<summary><b>PB-GROUPS-01 … PB-GROUPS-47 — 47 atomic behaviour rows</b></summary>
 
 ### 1. Names, scopes, and persistence
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
 | PB-GROUPS-01 | A group name maps to a list of provider/model references, each optionally carrying its own thinking level. | `model-groups/types.ts:13-21` |
-| PB-GROUPS-02 | Global groups persist at `~/.pi/agent/pi-schematic/model-groups.json`. | `model-groups/store.ts:19` |
-| PB-GROUPS-03 | Project groups persist at `<cwd>/.pi/pi-schematic/model-groups.json` (using Pi's project config directory name). | `model-groups/store.ts:19` |
-| PB-GROUPS-04 | The persisted group document uses version `2` and a `groups` map. | `model-groups/store.ts:14`, `model-groups/types.ts:22` |
-| PB-GROUPS-05 | Groups are addressed by names trimmed of leading/trailing whitespace; names empty after trimming are rejected. | `model-groups/store.ts:65-70` |
-| PB-GROUPS-06 | Project groups are available only in a trusted project; otherwise group access is global-only. | `model-groups/command.ts:19`, `model-groups/store.ts:33` |
-| PB-GROUPS-07 | A project group shadows a global group with the same name when resolving an effective role. | `model-groups/router.ts:73-82` |
-| PB-GROUPS-08 | Group saves write a temporary JSON file and rename it into the selected scope's persistent path. | `model-groups/store.ts:198-215` |
+| PB-GROUPS-02 | Global groups persist at `~/.pi/agent/pi-schematic/model-groups.json`. | `model-groups/store.ts:20` |
+| PB-GROUPS-03 | Project groups persist at `<cwd>/.pi/pi-schematic/model-groups.json` (using Pi's project config directory name). | `model-groups/store.ts:20` |
+| PB-GROUPS-04 | The persisted group document uses version `2` and a `groups` map. | `model-groups/store.ts:15`, `model-groups/types.ts:22` |
+| PB-GROUPS-05 | Groups are addressed by names trimmed of leading/trailing whitespace; names empty after trimming are rejected. | `model-groups/store.ts:66-71` |
+| PB-GROUPS-06 | Project groups are available only in a trusted project; otherwise group access is global-only. | `model-groups/command.ts:19`, `model-groups/store.ts:34` |
+| PB-GROUPS-07 | A project group shadows a global group with the same name when resolving an effective role. | `model-groups/router.ts:74-83` |
+| PB-GROUPS-08 | Group saves write a temporary JSON file and rename it into the selected scope's persistent path. | `model-groups/store.ts:199-216` |
 
 ### 2. Interactive `/model-groups` manager
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
 | PB-GROUPS-09 | `/model-groups` opens the interactive manager in TUI mode. | `model-groups/command.ts:6-27` |
 | PB-GROUPS-10 | The manager cannot run in non-TUI mode; RPC calls receive a TUI-required notification. | `model-groups/command.ts:9-13` |
-| PB-GROUPS-11 | Selecting `+ Add group` immediately creates an empty group, defaulting to project scope when trusted and global otherwise. | `model-groups/tui.ts:347-361` |
-| PB-GROUPS-12 | The group editor allows moving a group between project and global locations. | `model-groups/tui.ts:226-239`, `model-groups/tui.ts:688-696` |
-| PB-GROUPS-13 | Selecting the Name row activates an inline group-name input; committing renames the persisted group. | `model-groups/tui.ts:194-213`, `model-groups/tui.ts:366` |
-| PB-GROUPS-14 | Adding a member walks through provider, model, and thinking selection. | `model-groups/tui.ts:435-454`, `model-groups/tui.ts:805-827` |
-| PB-GROUPS-15 | The add-model picker offers only registry-available models with configured authentication. | `model-groups/tui.ts:263-265` |
-| PB-GROUPS-16 | The add-model picker searches the complete selected provider's results using model ID, provider, provider/ID, and display name. | `model-groups/tui.ts:272-283` |
-| PB-GROUPS-17 | The add-model picker displays ten model rows at a time, without limiting the underlying search results to ten. | `model-groups/tui.ts:625-636` |
-| PB-GROUPS-18 | Each member can use `inherit` or a thinking level supported by its selected model. | `model-groups/tui.ts:291-295`, `model-groups/tui.ts:806-824` |
-| PB-GROUPS-19 | The edit-model screen permits changing a member's thinking level or removing that member. | `model-groups/tui.ts:417-433`, `model-groups/tui.ts:774-786` |
-| PB-GROUPS-20 | Deleting a group requires selecting `Delete group` rather than the default `Keep group`. | `model-groups/tui.ts:456-467`, `model-groups/tui.ts:834-841` |
-| PB-GROUPS-21 | Deleting a same-named group in one scope leaves the other scope's group intact. | `model-groups/tui.ts:836-838`, `model-groups/store.ts:298-312` |
-| PB-GROUPS-22 | Group rows identify their scope, member count, thinking selections, capability letters, and applicable validation warnings. | `model-groups/tui.ts:654-678` |
+| PB-GROUPS-11 | Selecting `+ Add group` immediately creates an empty group, defaulting to project scope when trusted and global otherwise. | `model-groups/tui.ts:369-383` |
+| PB-GROUPS-12 | The group editor allows moving a group between project and global locations. | `model-groups/tui.ts:222-235`, `model-groups/tui.ts:712-720` |
+| PB-GROUPS-13 | Selecting the Name row activates an inline group-name input; committing renames the persisted group. | `model-groups/tui.ts:190-209`, `model-groups/tui.ts:388` |
+| PB-GROUPS-14 | Adding a member walks through provider, model, and thinking selection. | `model-groups/tui.ts:459-478`, `model-groups/tui.ts:839-861` |
+| PB-GROUPS-15 | The add-model picker offers only registry-available models with configured authentication. | `model-groups/tui.ts:259-261` |
+| PB-GROUPS-16 | The add-model picker searches the complete selected provider's results using model ID, provider, provider/ID, and display name. | `model-groups/tui.ts:268-279` |
+| PB-GROUPS-17 | The add-model picker displays ten model rows at a time, without limiting the underlying search results to ten. | `model-groups/tui.ts:649-660` |
+| PB-GROUPS-18 | The thinking options the manager offers for a member are `inherit`, the levels the screen derives for the member's selected model, and the member's stored level when that level falls outside that set. | `model-groups/tui.ts:288-292`, `model-groups/tui.ts:302-308` |
+| PB-GROUPS-19 | The edit-model screen permits changing a member's thinking level or removing that member. | `model-groups/tui.ts:441-457`, `model-groups/tui.ts:798-820` |
+| PB-GROUPS-20 | Deleting a group requires selecting `Delete group` rather than the default `Keep group`. | `model-groups/tui.ts:480-491`, `model-groups/tui.ts:868-875` |
+| PB-GROUPS-21 | Deleting a same-named group in one scope leaves the other scope's group intact. | `model-groups/tui.ts:870-872`, `model-groups/store.ts:299-313` |
+| PB-GROUPS-22 | Group rows identify their scope, member count, thinking selections, capability letters, and applicable validation warnings. | `model-groups/tui.ts:678-702` |
 
 ### 3. Capabilities and visibility
 | ID | Behaviour | Evidence |
@@ -87,27 +87,33 @@ Rows are atomic; IDs are stable (`PB-GROUPS-<nn>` — never renumber or reuse).
 | PB-GROUPS-25 | A model's `text` and `image` capabilities follow its registry input modalities. | `model-groups/constraints/modalities.ts:27-29` |
 | PB-GROUPS-26 | A model advertises `reasoning` capability when its registry model has `reasoning: true`. | `model-groups/constraints/modalities.ts:27-29` |
 | PB-GROUPS-27 | Without an override, a group's advertised capabilities are the union of its resolved members' modalities. | `model-groups/constraints/modalities.ts:35-39`, `model-groups/constraints/modalities.ts:43-52` |
-| PB-GROUPS-28 | An explicit modality override may narrow the group but cannot add a modality that none of its members supports when creating/updating it. | `model-groups/store.ts:257-283`, `model-groups/constraints/modalities.ts:108-112` |
-| PB-GROUPS-29 | The manager's optional-media toggle edits image capability; text is a required base when supported, while reasoning is not toggleable there. | `model-groups/tui.ts:310-320`, `model-groups/tui.ts:733-752` |
-| PB-GROUPS-30 | Add-model and member rows show compact `T`/`I` capability chips; reasoning is intentionally omitted from these media chips. | `model-groups/tui.ts:625-630`, `model-groups/tui.ts:708-721`, `model-groups/modality.ts:46-61` |
-| PB-GROUPS-31 | The agent's group guidance includes only effective group names and capabilities, not provider/model membership or thinking levels. | `index.ts:456-463` |
+| PB-GROUPS-28 | An explicit modality override may narrow the group but cannot add a modality that none of its members supports when creating/updating it. | `model-groups/store.ts:258-284`, `model-groups/constraints/modalities.ts:108-112` |
+| PB-GROUPS-29 | The manager's optional-media toggle edits image capability; text is a required base when supported, while reasoning is not toggleable there. | `model-groups/tui.ts:333-343`, `model-groups/tui.ts:757-776` |
+| PB-GROUPS-30 | Add-model and member rows show compact `T`/`I` capability chips; reasoning is intentionally omitted from these media chips. | `model-groups/tui.ts:649-654`, `model-groups/tui.ts:732-745`, `model-groups/modality.ts:46-61` |
+| PB-GROUPS-31 | The agent's group guidance includes only effective group names and capabilities, not provider/model membership or thinking levels. | `index.ts:457-464` |
 | PB-GROUPS-32 | In the interactive composer, a `#`-prefixed group mention autocompletes effective names and shows model/thinking details. | `model-groups/autocomplete.ts:13-25`, `model-groups/autocomplete.ts:69-96` |
-| PB-GROUPS-33 | Boot validation marks refs missing from the registry or lacking configured authentication as unavailable and notifies the operator when its warning counts are nonzero. | `model-groups/store.ts:340-351`, `index.ts:950-953` |
-| PB-GROUPS-34 | Corrupt or schema-invalid JSON loads as an empty configuration for that scope with a backup attempt and operator warning. | `model-groups/store.ts:104-139`, `index.ts:942-949` |
+| PB-GROUPS-33 | Boot validation marks refs missing from the registry or lacking configured authentication as unavailable and notifies the operator when its warning counts are nonzero. | `model-groups/store.ts:341-349`, `index.ts:951-954` |
+| PB-GROUPS-34 | Corrupt or schema-invalid JSON loads as an empty configuration for that scope with a backup attempt and operator warning. | `model-groups/store.ts:105-140`, `index.ts:943-950` |
 
 ### 4. Spawn routing and requirements
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-GROUPS-35 | `spawn` accepts an optional exact group name; omitting it inherits the parent's model and thinking. | `spawn/index.ts:303-322`, `model-groups/router.ts:201-212` |
-| PB-GROUPS-36 | Unknown group names cause a visible fallback to the parent model/thinking rather than selecting a different group. | `model-groups/router.ts:201-212`, `spawn/renderer.ts:239-253` |
-| PB-GROUPS-37 | A known group with zero members fails before a child session is created. | `model-groups/router.ts:211-216`, `spawn/index.ts:405-410` |
-| PB-GROUPS-38 | A known group with no registry-resolved, authenticated usable member fails before a child session is created. | `model-groups/router.ts:120-127`, `model-groups/router.ts:211-216`, `spawn/index.ts:405-410` |
-| PB-GROUPS-39 | A usable routed member is drawn uniformly by entry position on every spawn, so repeated calls can draw the same entry. | `model-groups/router.ts:129-135` |
+| PB-GROUPS-35 | `spawn` accepts an optional exact group name; omitting it inherits the parent's model and thinking. | `spawn/index.ts:303-322`, `model-groups/router.ts:202-213` |
+| PB-GROUPS-36 | Unknown group names cause a visible fallback to the parent model/thinking rather than selecting a different group. | `model-groups/router.ts:202-213`, `spawn/renderer.ts:239-253` |
+| PB-GROUPS-37 | A known group with zero members fails before a child session is created. | `model-groups/router.ts:212-217`, `spawn/index.ts:405-410` |
+| PB-GROUPS-38 | A known group with no registry-resolved, authenticated usable member fails before a child session is created. | `model-groups/router.ts:121-128`, `model-groups/router.ts:212-217`, `spawn/index.ts:405-410` |
+| PB-GROUPS-39 | A usable routed member is drawn uniformly by entry position on every spawn, so repeated calls can draw the same entry. | `model-groups/router.ts:130-136` |
 | PB-GROUPS-40 | `spawn.constraints.modalities` requires an object shaped `{ required: ["text", ...] }`, not a bare array; unknown or invalid constraint keys/values are rejected. | `model-groups/constraints/modalities.ts:76-83`, `spawn/index.ts:363-377` |
-| PB-GROUPS-41 | For declared capabilities, the router preferentially samples usable members satisfying the exact model requirement. | `model-groups/router.ts:129-135` |
-| PB-GROUPS-42 | A declared capability must pass both the group's effective capability ceiling and the selected model's capability check; failure occurs before child creation. | `model-groups/router.ts:157-172`, `model-groups/router.ts:217-224`, `spawn/index.ts:405-410` |
-| PB-GROUPS-43 | A routed member's thinking override wins over `spawn.thinking` or inherited thinking; the result is clamped to that model's supported levels. | `spawn/index.ts:404-416`, `model-groups/router.ts:138-147` |
+| PB-GROUPS-41 | For declared capabilities, the router preferentially samples usable members satisfying the exact model requirement. | `model-groups/router.ts:130-136` |
+| PB-GROUPS-42 | A declared capability must pass both the group's effective capability ceiling and the selected model's capability check; failure occurs before child creation. | `model-groups/router.ts:158-173`, `model-groups/router.ts:218-225`, `spawn/index.ts:405-410` |
+| PB-GROUPS-43 | A routed member's thinking override wins over `spawn.thinking` or inherited thinking; the result is clamped to that model's supported levels. | `spawn/index.ts:404-416`, `model-groups/router.ts:139-148` |
 | PB-GROUPS-44 | Routed spawn identity shows `group → provider/model • thinking`; unknown-group identity shows `group? fallback → provider/model • thinking`. | `spawn/renderer.ts:239-253` |
-| PB-GROUPS-45 | Mentioning `#group-name` in a message directs the agent to route the spawn through that exact group; the guidance reads the mention as the request and passes the exact name, with no fallback. | `index.ts:456-463` |
+| PB-GROUPS-45 | Mentioning `#group-name` in a message directs the agent to route the spawn through that exact group; the guidance reads the mention as the request and passes the exact name, with no fallback. | `index.ts:457-464` |
+
+### 5. Edit-screen cursor and stale-level preservation
+| ID | Behaviour | Evidence |
+| --- | --- | --- |
+| PB-GROUPS-46 | The edit-model screen opens with the cursor on the member's configured thinking level and marks that row `✓ current` when the screen offers it. The marker reflects the screen's offered options, independently of authentication, which the `Status:` line reports separately. | `model-groups/tui.ts:310-318`, `model-groups/tui.ts:392-397`, `model-groups/tui.ts:802-812` |
+| PB-GROUPS-47 | A member's stored thinking level that the edit screen does not offer for its model — a level the model no longer lists, `off` on a model that does not reason, or any level when the model is not in the registry — stays on screen as its own row immediately after `inherit`, marked `⚠ current, unavailable`, and is preserved unless the operator deliberately chooses another option. | `model-groups/tui.ts:302-308`, `model-groups/tui.ts:445-456`, `model-groups/tui.ts:803-812` |
 
 </details>

@@ -1,10 +1,10 @@
-<!-- wiki-provenance: code=f5a89bf -->
+<!-- wiki-provenance: code=36bd569 -->
 Welcome to the pi-schematic wiki!
 
 ## Product Book
 
-An observable-behaviour reference for pi-schematic, built from `pi-schematic` @ `f5a89bf`
-(`main`, 2026-10-10). **Draft for review.**
+An observable-behaviour reference for pi-schematic, built from `pi-schematic` @ `36bd569`
+(`main`, 2026-10-12). **Draft for review.**
 
 - [Product Book](Product-Book) — cover, product thesis, and reading guide
 - [Spawn — Delegation in Clean Contexts](Product-Book-Spawn)
@@ -20,11 +20,11 @@ An observable-behaviour reference for pi-schematic, built from `pi-schematic` @ 
 ## Spec-to-Contracts Junction
 
 The Product Book mapped onto the existing tests that seal each claim, at `pi-schematic` @
-`f5a89bf`. Notebook has 49 claims and 52 junction rows: 40 asserted / 11 partly asserted /
+`36bd569`. Notebook has 49 claims and 52 junction rows: 40 asserted / 11 partly asserted /
 1 unrepresented row. **Draft for review.** Every claim is listed; uncovered surfaces are marked
 explicitly.
 
-- [Spec-to-Contracts — index & contracts registry](Spec2Contract) — method, fixture registry (T01–T49), and coverage rollup
+- [Spec-to-Contracts — index & contracts registry](Spec2Contract) — method, fixture registry (T01–T50), and coverage rollup
 - [Spawn](Spec2Contract-Spawn)
 - [Notebook](Spec2Contract-Notebook)
 - [Handoff](Spec2Contract-Handoff)

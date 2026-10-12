@@ -1,6 +1,6 @@
 # Context Awareness — Advisory Pressure & the Primacy Zone
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `36bd569` (`main`, 2026-10-12).
 
 Pi is a coding-agent harness; `pi-schematic` is an extension that adds context-management primitives. A coding agent works inside a **context window** — the fixed budget of tokens the model can consider at once — and pi-schematic treats roughly the first 30% as the **primacy zone**, the region the model uses most reliably. Because agents can degrade well before the window is full, the system keeps telling the agent how much pressure it is under, so it can decide when to delegate, hand off, or continue.
 
@@ -44,7 +44,7 @@ The ordinary bands inject advice and nothing more — no automatic compaction, n
 
 ## Known gaps / open questions (not baseline rows)
 
-- **Gap — 70% message mismatch:** the changelog says the 70%+ tier warns that automatic compaction may trigger soon (`CHANGELOG.md:157-158`), but the current generated default nudge says only that topic discipline is urgent (`watchdog.ts:63-72`).
+- **Gap — 70% message mismatch:** the changelog says the 70%+ tier warns that automatic compaction may trigger soon (`CHANGELOG.md:161-162`), but the current generated default nudge says only that topic discipline is urgent (`watchdog.ts:63-72`).
 
 ## Appendix — baseline behaviour rows
 
@@ -57,16 +57,16 @@ The ordinary bands inject advice and nothing more — no automatic compaction, n
 | --- | --- | --- |
 | PB-WATCHDOG-01 | The product treats roughly the first 30% of a context window as the practical “primacy zone,” because performance can degrade before the token limit is reached. | `docs/why.md:5` |
 | PB-WATCHDOG-02 | Pressure bands and the high-usage warning are awareness aids, not an automatic compaction mechanism: the agent chooses whether to spawn or hand off. | `docs/why.md:42-44` |
-| PB-WATCHDOG-03 | With no pending topic-boundary hint or requested handoff, ordinary watchdog reminders are omitted when usage is unavailable or below 30%. | `index.ts:889-896` |
+| PB-WATCHDOG-03 | With no pending topic-boundary hint or requested handoff, ordinary watchdog reminders are omitted when usage is unavailable or below 30%. | `index.ts:890-897` |
 | PB-WATCHDOG-04 | At 30–49% usage, the default reminder opens with `Context at <rounded>% — choose your next step by topic fit.` | `watchdog.ts:63-72` |
 | PB-WATCHDOG-05 | At 50–69% usage, the default reminder opens with `Context at <rounded>% — topic discipline matters now.` | `watchdog.ts:63-72` |
 | PB-WATCHDOG-06 | At 70% or higher, the default reminder opens with `Context at <rounded>% — topic discipline is urgent.` | `watchdog.ts:63-72` |
-| PB-WATCHDOG-07 | The documented intent of the 30–49% tier is a primacy-zone reminder. | `CHANGELOG.md:157-158` |
-| PB-WATCHDOG-08 | The documented intent of the 50–69% tier is to consider handoff soon. | `CHANGELOG.md:157-158` |
-| PB-WATCHDOG-09 | The documented intent of the 70%+ tier is to warn that automatic compaction may trigger soon. | `CHANGELOG.md:157-158` |
-| PB-WATCHDOG-10 | Ordinary reminders are throttled to one delivery on entry into each band: 30–49%, 50–69%, and 70%+. | `index.ts:899-908` |
-| PB-WATCHDOG-11 | Returning below 30% clears the remembered watchdog band, allowing a later re-entry to receive a reminder. | `index.ts:889-896` |
-| PB-WATCHDOG-12 | A delivered watchdog reminder is appended as a `custom` message of type `pi-schematic-watchdog` with `display: false`; it reaches the LLM without appearing in the visible conversation. | `index.ts:910-921` |
+| PB-WATCHDOG-07 | The documented intent of the 30–49% tier is a primacy-zone reminder. | `CHANGELOG.md:161-162` |
+| PB-WATCHDOG-08 | The documented intent of the 50–69% tier is to consider handoff soon. | `CHANGELOG.md:161-162` |
+| PB-WATCHDOG-09 | The documented intent of the 70%+ tier is to warn that automatic compaction may trigger soon. | `CHANGELOG.md:161-162` |
+| PB-WATCHDOG-10 | Ordinary reminders are throttled to one delivery on entry into each band: 30–49%, 50–69%, and 70%+. | `index.ts:900-909` |
+| PB-WATCHDOG-11 | Returning below 30% clears the remembered watchdog band, allowing a later re-entry to receive a reminder. | `index.ts:890-897` |
+| PB-WATCHDOG-12 | A delivered watchdog reminder is appended as a `custom` message of type `pi-schematic-watchdog` with `display: false`; it reaches the LLM without appearing in the visible conversation. | `index.ts:911-922` |
 | PB-WATCHDOG-13 | Each `agent_end` records the latest valid context percentage; unavailable or malformed usage records `null` instead. | `watchdog.ts:127-138` |
 | PB-WATCHDOG-14 | The status bar shows rounded `ctx <percent>%` with dim, accent, warning, and error tones for <30%, 30–49%, 50–69%, and >=70%, respectively. | `tui.ts:39-46` |
 | PB-WATCHDOG-15 | A missing, negative, non-finite, or otherwise malformed context percentage renders as `ctx --%`. | `handoff/eligibility.ts:14-18`; `tui.ts:39-48` |
@@ -87,28 +87,28 @@ The ordinary bands inject advice and nothing more — no automatic compaction, n
 | PB-WATCHDOG-25 | A pending topic change replaces the default reminder with one that names the old and new topics and calls the change a strong task-boundary signal. | `watchdog.ts:52-59`; `watchdog.ts:94-99` |
 | PB-WATCHDOG-26 | A topic-boundary reminder recommends a handoff when eligible, but says it remains advisory while context is not ready. | `watchdog.ts:52-59` |
 | PB-WATCHDOG-27 | A topic-boundary reminder explicitly permits continuing inline when the change was only a rename, not a real pivot. | `watchdog.ts:57-59` |
-| PB-WATCHDOG-28 | Pending topic-boundary guidance is not suppressed below 30% or by ordinary band throttling. | `index.ts:889-908` |
-| PB-WATCHDOG-29 | Changing readonly posture creates a one-shot, hidden `pi-schematic-readonly-nudge` so the LLM receives its current readonly constraints. | `index.ts:824-845` |
-| PB-WATCHDOG-30 | In readonly mode with neither a pending handoff nor a topic boundary, regular watchdog reminders are suppressed rather than repeated. | `index.ts:848-872` |
+| PB-WATCHDOG-28 | Pending topic-boundary guidance is not suppressed below 30% or by ordinary band throttling. | `index.ts:890-909` |
+| PB-WATCHDOG-29 | Changing readonly posture creates a one-shot, hidden `pi-schematic-readonly-nudge` so the LLM receives its current readonly constraints. | `index.ts:825-846` |
+| PB-WATCHDOG-30 | In readonly mode with neither a pending handoff nor a topic boundary, regular watchdog reminders are suppressed rather than repeated. | `index.ts:849-873` |
 | PB-WATCHDOG-31 | In readonly mode, an eligible human-set topic boundary activates the same temporary handoff exception as an explicit `/handoff`, and the UI warns that the handoff must be completed before normal work continues. | `readonly-boundary.ts:18-25`; `readonly-boundary.ts:34-48`; `notifications.ts:83-85` |
-| PB-WATCHDOG-32 | An ineligible human topic boundary in readonly mode remains advisory and is retained for later promotion; it is not promoted until context is handoff-eligible. | `index.ts:853-868`; `state.ts:30-35` |
+| PB-WATCHDOG-32 | An ineligible human topic boundary in readonly mode remains advisory and is retained for later promotion; it is not promoted until context is handoff-eligible. | `index.ts:854-869`; `state.ts:30-35` |
 | PB-WATCHDOG-33 | A handoff is eligible only when measured or estimated context reaches 30,000 tokens. | `handoff/eligibility.ts:1-2`; `handoff/eligibility.ts:36-39` |
 
 ### 3. The teaching surface injected before an agent starts
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-WATCHDOG-34 | Before each agent start, pi-schematic appends its context-management primer to the system prompt. | `index.ts:753-768` |
+| PB-WATCHDOG-34 | Before each agent start, pi-schematic appends its context-management primer to the system prompt. | `index.ts:754-769` |
 | PB-WATCHDOG-35 | The primer teaches “one context, one topic” and says to hand off when an ask no longer matches the topic. | `system-prompt.ts:8-12` |
 | PB-WATCHDOG-36 | The primer teaches a planning choice: delegate substantial same-topic work with `spawn`; prefer handoff when the work no longer fits the topic. | `system-prompt.ts:13-19` |
 | PB-WATCHDOG-37 | The primer teaches that child agents isolate noise and return condensed results, preserving the parent as an orchestrator. | `system-prompt.ts:25-29` |
 | PB-WATCHDOG-38 | The primer defines the notebook as a two-tier, work-stream cache: discard recoverable code facts and keep refreshed guidance, decisions, design, scope, and working memory. | `system-prompt.ts:31-36` |
 | PB-WATCHDOG-39 | The primer directs the agent to use `notebook_index` and then `notebook_read` only for relevant pages, rather than pre-loading notebook bodies. | `system-prompt.ts:38-45` |
 | PB-WATCHDOG-40 | The primer makes the active topic the semantic frame: same-topic work biases to spawn and a different topic biases to handoff. | `system-prompt.ts:47-51` |
-| PB-WATCHDOG-41 | The injected active-topic section identifies the topic and its source, and treats a missing topic as a prompt to establish one; human-set topics are authoritative. | `index.ts:773-783` |
-| PB-WATCHDOG-42 | When Model Groups exist, the system prompt lists each group’s name and effective modalities/constraints, but explicitly withholds provider/model membership, thinking level, authentication, validation, and storage details. | `index.ts:456-463` |
-| PB-WATCHDOG-43 | Model Group guidance tells the agent to use an explicitly requested known group exactly, to pass required capabilities, and not to substitute another group if the requested group lacks them. | `index.ts:459-463` |
-| PB-WATCHDOG-44 | When notebook pages exist, the system prompt lists them in sorted order with each name and a preview capped at 80 characters of its first line. | `index.ts:790-801` |
-| PB-WATCHDOG-45 | The notebook listing directs the agent to fetch pages by `notebook_read` and never paste page bodies into prompts; full bodies are not inlined. | `index.ts:802-805` |
+| PB-WATCHDOG-41 | The injected active-topic section identifies the topic and its source, and treats a missing topic as a prompt to establish one; human-set topics are authoritative. | `index.ts:774-784` |
+| PB-WATCHDOG-42 | When Model Groups exist, the system prompt lists each group’s name and effective modalities/constraints, but explicitly withholds provider/model membership, thinking level, authentication, validation, and storage details. | `index.ts:457-464` |
+| PB-WATCHDOG-43 | Model Group guidance tells the agent to use an explicitly requested known group exactly, to pass required capabilities, and not to substitute another group if the requested group lacks them. | `index.ts:460-464` |
+| PB-WATCHDOG-44 | When notebook pages exist, the system prompt lists them in sorted order with each name and a preview capped at 80 characters of its first line. | `index.ts:791-802` |
+| PB-WATCHDOG-45 | The notebook listing directs the agent to fetch pages by `notebook_read` and never paste page bodies into prompts; full bodies are not inlined. | `index.ts:803-806` |
 
 </details>

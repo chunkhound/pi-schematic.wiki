@@ -1,6 +1,6 @@
 # TUI & Observability
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `36bd569` (`main`, 2026-10-12).
 
 Pi is a terminal coding agent; pi-schematic is an extension that adds session tooling to it. Most of that tooling is felt through Pi's terminal interface (its **TUI**): a status bar reporting the state of the session, slash commands that open small overlays, and a live view of any child agent the parent delegates to. This chapter covers the status bar and its pressure cues, the commands and overlays, live rendering of a spawned child, inline tool output, and how the interface stays safe and responsive under load. The behaviour rows behind the prose are collected verbatim in the appendix.
 
@@ -71,28 +71,28 @@ One behaviour sits outside the baseline rows and is recorded as a known gap rath
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-TUI-12 | `/notebook <topic>` sets a human-owned active topic, reports it by notification, and refreshes the indicators. | `index.ts:650-665` |
-| PB-TUI-13 | Bare `/notebook` does nothing when no UI is attached. | `index.ts:667-669` |
-| PB-TUI-14 | In the TUI, bare `/notebook` opens a selector headed with the current page count. | `index.ts:671-681` |
-| PB-TUI-15 | The notebook selector lists pages alphabetically and displays at most ten rows at once. | `index.ts:681-701` |
-| PB-TUI-16 | An empty notebook selector says to use `notebook_write` and offers Escape to close. | `index.ts:685-687`, `index.ts:722-725` |
-| PB-TUI-17 | A nonempty notebook selector advertises up/down navigation, Enter selection, and Escape close. | `index.ts:722-725` |
-| PB-TUI-18 | Selecting a notebook page shows its body in the overlay, truncated to 500 characters plus `...` only for display. | `index.ts:705-715` |
-| PB-TUI-19 | After a page body is displayed, any key closes the notebook overlay. | `index.ts:713-732` |
+| PB-TUI-12 | `/notebook <topic>` sets a human-owned active topic, reports it by notification, and refreshes the indicators. | `index.ts:651-666` |
+| PB-TUI-13 | Bare `/notebook` does nothing when no UI is attached. | `index.ts:668-670` |
+| PB-TUI-14 | In the TUI, bare `/notebook` opens a selector headed with the current page count. | `index.ts:672-682` |
+| PB-TUI-15 | The notebook selector lists pages alphabetically and displays at most ten rows at once. | `index.ts:682-702` |
+| PB-TUI-16 | An empty notebook selector says to use `notebook_write` and offers Escape to close. | `index.ts:686-688`, `index.ts:723-726` |
+| PB-TUI-17 | A nonempty notebook selector advertises up/down navigation, Enter selection, and Escape close. | `index.ts:723-726` |
+| PB-TUI-18 | Selecting a notebook page shows its body in the overlay, truncated to 500 characters plus `...` only for display. | `index.ts:706-716` |
+| PB-TUI-19 | After a page body is displayed, any key closes the notebook overlay. | `index.ts:714-733` |
 | PB-TUI-20 | `/handoff` with no direction shows `Usage: /handoff <direction>` as a TUI error. | `handoff/command.ts:25-30` |
 | PB-TUI-21 | A requested handoff shows either `🤝 Handoff requested — waiting for eligible context` or `🤝 Handoff required — ready to compact` according to eligibility. | `handoff/copy.ts:3-6`, `handoff/command.ts:52-60` |
 | PB-TUI-22 | A queued or running compaction uses the status text `🤝 Handoff in progress`. | `handoff/copy.ts:8`, `handoff/tool.ts:342-343` |
-| PB-TUI-23 | `/readonly` toggles readonly only in an attached UI and notifies the operator whether it is enabled or disabled. | `index.ts:492-511` |
-| PB-TUI-24 | `Ctrl+Shift+R` toggles readonly only while Pi is idle. | `index.ts:520-525` |
+| PB-TUI-23 | `/readonly` toggles readonly only in an attached UI and notifies the operator whether it is enabled or disabled. | `index.ts:493-512` |
+| PB-TUI-24 | `Ctrl+Shift+R` toggles readonly only while Pi is idle. | `index.ts:521-526` |
 
 ### Model Groups manager
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
 | PB-TUI-25 | `/model-groups` opens its manager only in TUI mode; RPC mode receives `/model-groups requires TUI mode`. | `model-groups/command.ts:7-16` |
-| PB-TUI-26 | The manager list displays boot-validation counts and marks groups with visible degraded, unavailable, override, or capability warnings. | `model-groups/tui.ts:654-679` |
-| PB-TUI-27 | The manager lets the operator add a group and asks for confirmation before deleting a selected group. | `model-groups/tui.ts:675-677`, `model-groups/tui.ts:832-842` |
-| PB-TUI-28 | The manager's add-model flow selects provider, searchable model, then thinking level, and its picker only offers authenticated models. | `model-groups/tui.ts:257-281`, `model-groups/tui.ts:803-829`, `model-groups/tui.ts:862-878` |
+| PB-TUI-26 | The manager list displays boot-validation counts and marks groups with visible degraded, unavailable, override, or capability warnings. | `model-groups/tui.ts:678-703` |
+| PB-TUI-27 | The manager lets the operator add a group and asks for confirmation before deleting a selected group. | `model-groups/tui.ts:699-701`, `model-groups/tui.ts:866-876` |
+| PB-TUI-28 | The manager's add-model flow selects provider, searchable model, then thinking level, and its picker only offers authenticated models. | `model-groups/tui.ts:253-277`, `model-groups/tui.ts:837-863`, `model-groups/tui.ts:896-912` |
 
 ### Spawn live rendering
 
@@ -118,7 +118,7 @@ One behaviour sits outside the baseline rows and is recorded as a known gap rath
 | PB-TUI-41 | A successful `notebook_read` renders `✓ "<name>"` and reveals the full body only when expanded. | `notebook/tools.ts:177-191` |
 | PB-TUI-42 | A missing `notebook_read` renders `✗ "<name>" not found`. | `notebook/tools.ts:177-184` |
 | PB-TUI-43 | `notebook_index` renders `📒 N page(s)`, expands to the page list, and renders `📒 (empty)` for no pages. | `notebook/tools.ts:247-257` |
-| PB-TUI-44 | Model Group configuration and boot-validation problems are delivered as warning notifications rather than silently ignored. | `index.ts:943-954` |
+| PB-TUI-44 | Model Group configuration and boot-validation problems are delivered as warning notifications rather than silently ignored. | `index.ts:944-955` |
 | PB-TUI-45 | A child result is capped at 2,000 lines or 50 KB and reports an advisory when truncation occurs. | `spawn/index.ts:52-53`, `spawn/index.ts:108-132` |
 
 </details>

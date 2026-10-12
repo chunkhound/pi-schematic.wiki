@@ -1,6 +1,6 @@
 # Install, Lifecycle & Compatibility
 
-> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `f5a89bf` (`main`, 2026-10-10).
+> **Part of the [Product Book](Product-Book).** Observable product behaviour at `pi-schematic` @ `36bd569` (`main`, 2026-10-12).
 
 pi-schematic is an extension for Pi, a coding-agent application. This chapter follows the extension from installation through the events that occur while a Pi session runs, then describes how its short-lived state and configuration behave across resumes and branches. It also marks the runtime, routing, and historical boundaries that matter when using an existing setup.
 
@@ -62,53 +62,53 @@ Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. The package, reposito
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-LIFE-10 | Loading the extension registers the `notebook_write`, `notebook_read`, and `notebook_index` tools. | `index.ts:466-473`, `notebook/tools.ts:281-287` |
-| PB-LIFE-11 | Loading the extension registers the `notebook_topic_set` tool. | `index.ts:470-471`, `notebook/topic-tool.ts:8-12` |
-| PB-LIFE-12 | Loading the extension registers the `handoff` tool. | `index.ts:471-472`, `handoff/tool.ts:256-261` |
-| PB-LIFE-13 | Loading the extension registers the `spawn` tool. | `index.ts:472-473`, `spawn/index.ts:659-660` |
-| PB-LIFE-14 | The extension registers `/handoff`, `/model-groups`, `/readonly`, and `/notebook` commands; `/new` remains Pi's session command, not an extension-registered command. | `index.ts:480-481`, `index.ts:515-518`, `index.ts:650-653`, `handoff/command.ts:19-21`, `model-groups/command.ts:6-8` |
+| PB-LIFE-10 | Loading the extension registers the `notebook_write`, `notebook_read`, and `notebook_index` tools. | `index.ts:467-474`, `notebook/tools.ts:281-287` |
+| PB-LIFE-11 | Loading the extension registers the `notebook_topic_set` tool. | `index.ts:471-472`, `notebook/topic-tool.ts:8-12` |
+| PB-LIFE-12 | Loading the extension registers the `handoff` tool. | `index.ts:472-473`, `handoff/tool.ts:256-261` |
+| PB-LIFE-13 | Loading the extension registers the `spawn` tool. | `index.ts:473-474`, `spawn/index.ts:659-660` |
+| PB-LIFE-14 | The extension registers `/handoff`, `/model-groups`, `/readonly`, and `/notebook` commands; `/new` remains Pi's session command, not an extension-registered command. | `index.ts:481-482`, `index.ts:516-519`, `index.ts:651-654`, `handoff/command.ts:19-21`, `model-groups/command.ts:6-8` |
 | PB-LIFE-15 | The TUI shows context pressure, notebook page count, topic, and readonly status indicators (including empty/unset placeholders where applicable). | `tui.ts:32-71` |
-| PB-LIFE-16 | On session start, a supported interactive UI gains `#group` autocomplete from the Model Groups provider. | `index.ts:928-941`, `model-groups/autocomplete.ts:103-117` |
+| PB-LIFE-16 | On session start, a supported interactive UI gains `#group` autocomplete from the Model Groups provider. | `index.ts:929-942`, `model-groups/autocomplete.ts:103-117` |
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-LIFE-17 | `before_agent_start` applies deferred readonly frontmatter and adds context guidance, a date anchor, the active topic, available group names, and a names-only notebook index to the agent's system prompt. | `index.ts:755-817` |
-| PB-LIFE-18 | `context` supplies one-shot readonly posture reminders and band-throttled context-pressure guidance to the agent. | `index.ts:819-925` |
-| PB-LIFE-19 | `input` checks interactive prompt/skill model selection before expansion; a blocked selection does not run the command. | `index.ts:613-646` |
-| PB-LIFE-20 | `tool_call` blocks write/edit and guards bash while readonly is enabled; it also blocks ordinary model-initiated handoff without the requested bypass. | `index.ts:572-609` |
-| PB-LIFE-21 | `session_start` resets extension state on `/new`, rebuilds notebook pages from the active branch, restores readonly, checks Model Groups configuration, and attempts missing-successor recovery. | `notebook/rehydration.ts:132-140`, `index.ts:928-963` |
-| PB-LIFE-22 | `session_tree` switches notebook and readonly state to the selected branch, abandons branch-local handoff work, and checks for an undelivered successor. | `index.ts:966-982` |
-| PB-LIFE-23 | `turn_end` refreshes TUI indicators after each turn. | `index.ts:993-996` |
+| PB-LIFE-17 | `before_agent_start` applies deferred readonly frontmatter and adds context guidance, a date anchor, the active topic, available group names, and a names-only notebook index to the agent's system prompt. | `index.ts:756-818` |
+| PB-LIFE-18 | `context` supplies one-shot readonly posture reminders and band-throttled context-pressure guidance to the agent. | `index.ts:820-926` |
+| PB-LIFE-19 | `input` checks interactive prompt/skill model selection before expansion; a blocked selection does not run the command. | `index.ts:614-647` |
+| PB-LIFE-20 | `tool_call` blocks write/edit and guards bash while readonly is enabled; it also blocks ordinary model-initiated handoff without the requested bypass. | `index.ts:573-610` |
+| PB-LIFE-21 | `session_start` resets extension state on `/new`, rebuilds notebook pages from the active branch, restores readonly, checks Model Groups configuration, and attempts missing-successor recovery. | `notebook/rehydration.ts:132-140`, `index.ts:929-964` |
+| PB-LIFE-22 | `session_tree` switches notebook and readonly state to the selected branch, abandons branch-local handoff work, and checks for an undelivered successor. | `index.ts:967-983` |
+| PB-LIFE-23 | `turn_end` refreshes TUI indicators after each turn. | `index.ts:994-997` |
 | PB-LIFE-24 | `agent_end` records valid context usage and cancels a repeatedly ignored eligible requested handoff after the retry limit, notifying the operator. | `watchdog.ts:107-141` |
-| PB-LIFE-25 | `agent_settled` rechecks for a still-absent handoff successor after pending message delivery has had a chance to settle. | `index.ts:985-991`, `index.ts:524-560` |
+| PB-LIFE-25 | `agent_settled` rechecks for a still-absent handoff successor after pending message delivery has had a chance to settle. | `index.ts:986-992`, `index.ts:525-561` |
 | PB-LIFE-26 | `session_before_compact` replaces a pending handoff's prior context with a fixed continuation frame and stores the exact successor payload on the compaction entry. | `handoff/compact.ts:18-43` |
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-LIFE-27 | Notebook, readonly, and handoff state are held together for the loaded session, so the primitives stay mutually consistent within one session. | `index.ts:466-467`, `state.ts:14-21` |
+| PB-LIFE-27 | Notebook, readonly, and handoff state are held together for the loaded session, so the primitives stay mutually consistent within one session. | `index.ts:467-468`, `state.ts:14-21` |
 | PB-LIFE-28 | Notebook page writes append session custom entries, rather than writing an external forever-memory file. | `notebook/store.ts:111-168` |
-| PB-LIFE-29 | `/new` clears notebook pages, active topic, readonly posture, and pending handoff work. | `index.ts:928-938`, `state.ts:221-249` |
-| PB-LIFE-30 | Resume and `/tree` rebuild notebook pages from the active session branch; branches can expose different notebook contents. | `notebook/rehydration.ts:63-117`, `notebook/rehydration.ts:132-140`, `index.ts:966-979` |
-| PB-LIFE-31 | Readonly toggles persist as `pi-schematic-readonly` session custom entries; the last entry on the active branch determines restored posture. | `index.ts:496-506`, `readonly-rehydration.ts:13-29` |
+| PB-LIFE-29 | `/new` clears notebook pages, active topic, readonly posture, and pending handoff work. | `index.ts:929-939`, `state.ts:221-249` |
+| PB-LIFE-30 | Resume and `/tree` rebuild notebook pages from the active session branch; branches can expose different notebook contents. | `notebook/rehydration.ts:63-117`, `notebook/rehydration.ts:132-140`, `index.ts:967-980` |
+| PB-LIFE-31 | Readonly toggles persist as `pi-schematic-readonly` session custom entries; the last entry on the active branch determines restored posture. | `index.ts:497-507`, `readonly-rehydration.ts:13-29` |
 | PB-LIFE-32 | Handoff stores its successor instruction and context on the compaction entry so resume or `/tree` can retry delivery only when no subsequent user turn or owned delivered successor proves it unnecessary. | `handoff/compact.ts:31-43`, `handoff/recovery.ts:113-140` |
-| PB-LIFE-33 | Global Model Groups configuration lives at `~/.pi/agent/pi-schematic/model-groups.json`. | `model-groups/store.ts:19` |
-| PB-LIFE-34 | Trusted-project Model Groups configuration lives at `<cwd>/.pi/pi-schematic/model-groups.json`; untrusted projects use global-only access. | `model-groups/store.ts:19`, `index.ts:441-443` |
-| PB-LIFE-35 | A project's group shadows a same-named global group for effective routing. | `model-groups/router.ts:70-80` |
-| PB-LIFE-36 | A malformed or unsupported-future-version Model Groups file loads as empty configuration for its scope. | `model-groups/store.ts:115-138` |
+| PB-LIFE-33 | Global Model Groups configuration lives at `~/.pi/agent/pi-schematic/model-groups.json`. | `model-groups/store.ts:20` |
+| PB-LIFE-34 | Trusted-project Model Groups configuration lives at `<cwd>/.pi/pi-schematic/model-groups.json`; untrusted projects use global-only access. | `model-groups/store.ts:20`, `index.ts:442-444` |
+| PB-LIFE-35 | A project's group shadows a same-named global group for effective routing. | `model-groups/router.ts:71-81` |
+| PB-LIFE-36 | A malformed or unsupported-future-version Model Groups file loads as empty configuration for its scope. | `model-groups/store.ts:116-139` |
 
 | ID | Behaviour | Evidence |
 | --- | --- | --- |
-| PB-LIFE-37 | Interactive prompt/skill frontmatter can select `model`, `model-group`, `thinking`, and `readonly`; explicit `model` takes precedence over `model-group`. | `index.ts:162-173`, `index.ts:266-279`, `index.ts:613-646` |
-| PB-LIFE-38 | Frontmatter model selection does not run in headless or extension-sourced input; model-selection frontmatter is blocked during streaming steer/follow-up. | `index.ts:429-442`, `index.ts:613-643` |
-| PB-LIFE-39 | A known spawn group randomly samples usable authenticated models on each invocation, with no no-repeat policy. | `model-groups/router.ts:118-132`, `model-groups/router.ts:205-215` |
+| PB-LIFE-37 | Interactive prompt/skill frontmatter can select `model`, `model-group`, `thinking`, and `readonly`; explicit `model` takes precedence over `model-group`. | `index.ts:163-174`, `index.ts:267-280`, `index.ts:614-647` |
+| PB-LIFE-38 | Frontmatter model selection does not run in headless or extension-sourced input; model-selection frontmatter is blocked during streaming steer/follow-up. | `index.ts:430-443`, `index.ts:614-644` |
+| PB-LIFE-39 | A known spawn group randomly samples usable authenticated models on each invocation, with no no-repeat policy. | `model-groups/router.ts:119-133`, `model-groups/router.ts:206-216` |
 | PB-LIFE-40 | Delegated children cannot call `spawn` or `handoff` themselves. | `spawn/index.ts:138-160`, `spawn/index.ts:450-461` |
 | PB-LIFE-41 | Parent-only transient provider credentials or in-memory model-catalog edits may not be available to the child-owned runtime. | `README.md:147`, `spawn/index.ts:485-491` |
 | PB-LIFE-42 | A model/provider switch starts a different provider cache; switching is not cache preservation. | `README.md:150` |
-| PB-LIFE-43 | Old `pi-agenticoding` sessions and configuration files are not migrated. | `CHANGELOG.md:26`, `model-groups/store.ts:19` |
-| PB-LIFE-44 | Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. | `CHANGELOG.md:18-26`, `package.json:2-3` |
-| PB-LIFE-45 | Renamed session custom-entry and TUI keys use the `pi-schematic-*` prefix. | `index.ts:245`, `tui.ts:15-30` |
+| PB-LIFE-43 | Old `pi-agenticoding` sessions and configuration files are not migrated. | `CHANGELOG.md:30`, `model-groups/store.ts:20` |
+| PB-LIFE-44 | Version 0.6.0 renamed `pi-agenticoding` to `pi-schematic`. | `CHANGELOG.md:22-30`, `package.json:2-3` |
+| PB-LIFE-45 | Renamed session custom-entry and TUI keys use the `pi-schematic-*` prefix. | `index.ts:246`, `tui.ts:15-30` |
 | PB-LIFE-46 | The date anchor is a single `## Current date` block: one ISO date with its weekday, IANA zone, and UTC offset, followed by the resolve-relative-references directive, with no clock reading. | `time/format.ts:32-33`, `time/format.ts:94-104` |
-| PB-LIFE-47 | `before_agent_start` injects the date anchor once per agent run; it is byte-stable within a calendar day, keeps the prior day's anchor across midnight, and changes its offset at most once on a daylight-saving transition. | `time/format.ts:94-104`, `index.ts:771` |
+| PB-LIFE-47 | `before_agent_start` injects the date anchor once per agent run; it is byte-stable within a calendar day, keeps the prior day's anchor across midnight, and changes its offset at most once on a daylight-saving transition. | `time/format.ts:94-104`, `index.ts:772` |
 | PB-LIFE-48 | Every date-anchor field comes from one `Intl.DateTimeFormat` call for the rendered zone; an unrenderable zone falls back to `UTC` rather than rendering `undefined` or throwing; the host zone is the default. | `time/format.ts:43-55`, `time/format.ts:66-77`, `time/format.ts:94` |
 
 </details>
